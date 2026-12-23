@@ -1,5 +1,14 @@
 /* globals Chart */
 
+import { getPlayerNameError } from './scores/players.js';
+import {
+  ROUNDS,
+  runningTotals,
+  startingRounds,
+  totalScore,
+} from './scores/rounds.js';
+import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
+
 (() => {
   const COLORS = {
     red: '#df4933',
@@ -12,8 +21,6 @@
     pink: '#ff1493',
     white: '#ffffff',
   };
-
-  const ROUNDS = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 
   const config = {
     type: 'line',
@@ -98,13 +105,7 @@
     Object.entries(scores).forEach(([name, score]) => {
       config.data.datasets.forEach((dataset) => {
         if (dataset.label === name) {
-          const orderedRoundScores = Object.entries(score.rounds)
-            .sort((a, b) => parseInt(b[0], 10) - parseInt(a[0], 10))
-            .map((a) => a[1]);
-          const roundSums = cumSums(orderedRoundScores);
-          console.log('roundSums', roundSums);
-
-          dataset.data = roundSums;
+          dataset.data = runningTotals(score.rounds);
         }
       });
     });
@@ -176,31 +177,6 @@
     });
   }
 
-  function getScores() {
-    return JSON.parse(sessionStorage.getItem('scores')) || {};
-  }
-
-  function saveScores(scores) {
-    sessionStorage.setItem('scores', JSON.stringify(scores));
-  }
-
-  function getGame() {
-    return JSON.parse(sessionStorage.getItem('game')) || {};
-  }
-
-  function saveGame(game) {
-    sessionStorage.setItem('game', JSON.stringify(game));
-  }
-
-  function startingRounds() {
-    return { 13: 0 };
-  }
-
-  function cumSums(scores) {
-    let sum;
-    return scores.map((elem) => (sum = (sum || 0) + elem));
-  }
-
   // Events
 
   document
@@ -244,7 +220,7 @@
     const inputAddPlayer = document.getElementById('input-add-player');
     const newPlayer = inputAddPlayer.value.trim();
 
-    const nameError = getPlayerNameError(newPlayer);
+    const nameError = getPlayerNameError(newPlayer, getScores());
     inputAddPlayer.setCustomValidity(nameError);
     if (nameError) {
       inputAddPlayer.reportValidity();
@@ -283,18 +259,6 @@
 
       downloadResults();
     });
-
-  function getPlayerNameError(name) {
-    if (!name) {
-      return 'Enter a player name';
-    }
-
-    if (Object.hasOwn(getScores(), name)) {
-      return 'That player is already in the game';
-    }
-
-    return '';
-  }
 
   function addRemovePlayerButtonEventListener(row, name) {
     row.querySelector('button').addEventListener('click', () => {
@@ -380,12 +344,7 @@
         config.data.datasets.forEach((dataset) => {
           console.log('dataset', dataset);
           if (dataset.label === name) {
-            const orderedRoundScores = Object.entries(nameScore)
-              .sort((a, b) => parseInt(b[0], 10) - parseInt(a[0], 10))
-              .map((a) => a[1]);
-            const roundSums = cumSums(orderedRoundScores);
-
-            dataset.data = roundSums;
+            dataset.data = runningTotals(nameScore);
           }
         });
 
@@ -426,7 +385,7 @@
         player,
         color: scores.color,
         rounds: scores.rounds,
-        total: Object.values(scores.rounds).reduce((acc, val) => acc + val, 0),
+        total: totalScore(scores.rounds),
       })),
     };
 

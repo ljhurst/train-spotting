@@ -53,7 +53,8 @@ aws s3 sync frontend/site/ s3://lj-train-spotting/ --delete
 
 ### Running the Site
 
-There is no build step. Serve the site and open <http://localhost:8000>:
+There is no build step. The scripts are ES modules, which don't load from a
+file, so serve the site over HTTP and open <http://localhost:8000>:
 
 ```bash
 python3 -m http.server --directory frontend/site

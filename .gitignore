@@ -8,3 +8,7 @@
 !infra/terraform.tfvars
 *.tfplan
 .terraform/
+
+# Node
+node_modules/
+.vitest/

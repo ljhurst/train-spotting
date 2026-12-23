@@ -13,7 +13,9 @@ Served over HTTPS through CloudFront from a private S3 bucket.
 
 ```tree
 .
-├── frontend/  # <-- Static website files
+├── frontend/  # <-- npm project for the website
+│   ├── site/  # <-- Static website files, the only part deployed
+│   └── tests/ # <-- Vitest tests
 ├── infra/     # <-- Terraform infrastructure as code
 ├── LICENSE
 └── README.md
@@ -22,7 +24,7 @@ Served over HTTPS through CloudFront from a private S3 bucket.
 ## Deployment
 
 Merging to `main` deploys both the infrastructure (`infra/`) and the site
-(`frontend/`, synced to the bucket root with `--delete`) through
+(`frontend/site/`, synced to the bucket root with `--delete`) through
 [stych](https://github.com/ljhurst/stych)'s shared workflows. GitHub Actions
 authenticates with OIDC; no AWS credentials are stored in the repo.
 
@@ -44,10 +46,28 @@ export AWS_PROFILE=train-spotting-deploy
 terraform -chdir=infra init
 terraform -chdir=infra plan
 terraform -chdir=infra apply
-aws s3 sync frontend/ s3://lj-train-spotting/ --delete
+aws s3 sync frontend/site/ s3://lj-train-spotting/ --delete
 ```
 
 ## Development
+
+### Running the Site
+
+There is no build step. Serve the site and open <http://localhost:8000>:
+
+```bash
+python3 -m http.server --directory frontend/site
+```
+
+### Tests
+
+With the Node version in `frontend/.nvmrc`:
+
+```bash
+cd frontend
+npm ci
+npm test            # or npm run test:watch
+```
 
 ### Code Conventions
 

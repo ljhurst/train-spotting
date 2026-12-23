@@ -1,5 +1,6 @@
 /* globals Chart */
 
+import { version } from '../package.json';
 import { getPlayerNameError } from './scores/players.js';
 import {
   ROUNDS,
@@ -10,6 +11,8 @@ import {
 import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
 
 (() => {
+  document.getElementById('app-version').textContent = `v${version}`;
+
   const COLORS = {
     red: '#df4933',
     orange: '#ff8c00',
@@ -159,7 +162,7 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
                 <div class="level-left">
                     <div class="level-item">
                         <span class="player-name mr-4"></span>
-                        <figure class="image is-32x32"><img class="is-rounded" src="assets/${color}-train.jpg"></figure>
+                        <figure class="image is-32x32"><img class="is-rounded" src="/assets/${color}-train.jpg"></figure>
                     </div>
                 </div>
             </div>

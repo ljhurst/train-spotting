@@ -13,10 +13,12 @@
     white: '#ffffff',
   };
 
+  const ROUNDS = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+
   const config = {
     type: 'line',
     data: {
-      labels: ['Start', 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+      labels: ['Start', ...ROUNDS],
       datasets: [],
     },
     options: {
@@ -82,24 +84,14 @@
     Object.entries(scores).forEach(([name, score]) => {
       console.log('name, score', name, score);
 
-      addPlayer(name, score.color);
-
-      const inputs = getScoreInputs();
-      const nameInputs = inputs.filter(
-        (input) => input.name.split('-')[0] === name,
-      );
-      console.log('nameInputs', nameInputs);
+      const row = addPlayer(name, score.color);
 
       Object.entries(score.rounds).forEach(([round, score]) => {
         if (round > 12) {
           return;
         }
 
-        const roundInput = nameInputs.filter(
-          (input) => input.name.split('-')[1] === round,
-        )[0];
-
-        roundInput.value = score;
+        row.querySelector(`input[data-round="${round}"]`).value = score;
       });
     });
 
@@ -154,32 +146,29 @@
     });
   }
 
-  function createPlayerRowHtml(name, color) {
-    return `
-                <td id="row-name-${name}">${createPlayerNameAndImageHtml(name, color)}</td>
-                <td><input class="input is-small score-input" type="number" name="${name}-12"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-11"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-10"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-9"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-8"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-7"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-6"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-5"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-4"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-3"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-2"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-1"></td>
-                <td><input class="input is-small score-input" type="number" name="${name}-0"></td>
-                <td><button id="btn-remove-player-${name}" class="button is-danger is-small is-outlined">X</button></td>
+  function createPlayerRow(name, color) {
+    const scoreCells = ROUNDS.map(
+      (round) =>
+        `<td><input class="input is-small score-input" type="number" data-round="${round}"></td>`,
+    ).join('');
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+                <td>${createPlayerNameAndImageHtml(color)}</td>
+                ${scoreCells}
+                <td><button class="button is-danger is-small is-outlined">X</button></td>
             `;
+    row.querySelector('.player-name').textContent = name;
+
+    return row;
   }
 
-  function createPlayerNameAndImageHtml(name, color) {
+  function createPlayerNameAndImageHtml(color) {
     return `
             <div class="level is-mobile">
                 <div class="level-left">
                     <div class="level-item">
-                        <span class="mr-4">${name}</span>
+                        <span class="player-name mr-4"></span>
                         <figure class="image is-32x32"><img class="is-rounded" src="assets/${color}-train.jpg"></figure>
                     </div>
                 </div>
@@ -191,7 +180,10 @@
     const numPlayers = Object.keys(getScores()).length;
 
     getScoreInputs().forEach((input, index) => {
-      input.tabIndex = (index % 13) * numPlayers + Math.floor(index / 13) + 10;
+      input.tabIndex =
+        (index % ROUNDS.length) * numPlayers +
+        Math.floor(index / ROUNDS.length) +
+        10;
     });
   }
 
@@ -257,7 +249,15 @@
     console.log('btn-add-player click');
 
     const inputAddPlayer = document.getElementById('input-add-player');
-    const newPlayer = inputAddPlayer.value;
+    const newPlayer = inputAddPlayer.value.trim();
+
+    const nameError = getPlayerNameError(newPlayer);
+    inputAddPlayer.setCustomValidity(nameError);
+    if (nameError) {
+      inputAddPlayer.reportValidity();
+      return;
+    }
+
     inputAddPlayer.value = '';
 
     const selectPlayerColor = document.getElementById('select-player-color');
@@ -265,6 +265,10 @@
     selectPlayerColor.value = '';
 
     addPlayer(newPlayer, newPlayerColor);
+  });
+
+  document.getElementById('input-add-player').addEventListener('input', (e) => {
+    e.target.setCustomValidity('');
   });
 
   document
@@ -275,37 +279,40 @@
       downloadResults();
     });
 
-  function addRemovePlayerButtonEventListener(button) {
-    button.addEventListener('click', () => {
-      console.log('btn-remove-player click');
+  function getPlayerNameError(name) {
+    if (!name) {
+      return 'Enter a player name';
+    }
 
-      const name = button.id.split('-')[3];
-      console.log('name', name);
+    if (Object.hasOwn(getScores(), name)) {
+      return 'That player is already in the game';
+    }
 
-      removePlayer(name);
+    return '';
+  }
+
+  function addRemovePlayerButtonEventListener(row, name) {
+    row.querySelector('button').addEventListener('click', () => {
+      console.log('btn-remove-player click', name);
+
+      removePlayer(row, name);
     });
   }
 
   function addPlayer(name, color) {
     console.log('addPlayer', name, color);
 
-    const tbody = document.getElementsByTagName('tbody')[0];
-    const newRow = tbody.insertRow(tbody.rows.length);
+    const row = createPlayerRow(name, color);
+    document.getElementsByTagName('tbody')[0].appendChild(row);
 
-    newRow.innerHTML = createPlayerRowHtml(name, color);
-
-    addScoreInputEventListeners([
-      ...document.querySelectorAll(`input[name*=${name}]`),
-    ]);
-    addRemovePlayerButtonEventListener(
-      document.querySelector(`button#btn-remove-player-${name}`),
-    );
+    addScoreInputEventListeners(row, name);
+    addRemovePlayerButtonEventListener(row, name);
 
     addPlayerDataset(name, color);
 
     const scores = getScores();
 
-    if (!scores[name]) {
+    if (!Object.hasOwn(scores, name)) {
       scores[name] = {
         color: color,
         rounds: {
@@ -319,20 +326,19 @@
     setTabIndexes();
 
     window.myLine.update();
+
+    return row;
   }
 
-  function removePlayer(name) {
-    const tbody = document.getElementsByTagName('tbody')[0];
-
-    const rowIndex = [...tbody.rows].findIndex((row) =>
-      row.children[0].id.includes(name),
-    );
-    tbody.deleteRow(rowIndex);
+  function removePlayer(row, name) {
+    row.remove();
 
     const dataSetIndex = config.data.datasets.findIndex(
       (dataset) => dataset.label === name,
     );
-    config.data.datasets.splice(dataSetIndex, 1);
+    if (dataSetIndex !== -1) {
+      config.data.datasets.splice(dataSetIndex, 1);
+    }
 
     const scores = getScores();
 
@@ -347,11 +353,11 @@
     window.myLine.update();
   }
 
-  function addScoreInputEventListeners(inputs) {
-    inputs.forEach((element) => {
+  function addScoreInputEventListeners(row, name) {
+    row.querySelectorAll('input.score-input').forEach((element) => {
       element.addEventListener('change', (e) => {
         console.log('e', e);
-        const [name, round] = e.target.name.split('-');
+        const { round } = e.target.dataset;
         const score = parseInt(e.target.value, 10);
 
         const scores = getScores();
@@ -384,8 +390,6 @@
       });
     });
   }
-
-  addScoreInputEventListeners(getScoreInputs());
 
   // Download Results
 

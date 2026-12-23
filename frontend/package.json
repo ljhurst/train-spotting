@@ -1,0 +1,13 @@
+{
+  "name": "train-spotting",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
+  }
+}

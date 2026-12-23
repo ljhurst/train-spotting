@@ -192,6 +192,10 @@
     sessionStorage.setItem('game', JSON.stringify(game));
   }
 
+  function startingRounds() {
+    return { 13: 0 };
+  }
+
   function cumSums(scores) {
     let sum;
     return scores.map((elem) => (sum = (sum || 0) + elem));
@@ -216,7 +220,7 @@
     const scores = getScores();
 
     Object.keys(scores).forEach((name) => {
-      scores[name].rounds = {};
+      scores[name].rounds = startingRounds();
     });
 
     saveScores(scores);
@@ -228,7 +232,7 @@
     });
 
     config.data.datasets.forEach((dataset) => {
-      dataset.data = [];
+      dataset.data = [0];
     });
 
     window.myLine.update();
@@ -316,9 +320,7 @@
     if (!Object.hasOwn(scores, name)) {
       scores[name] = {
         color: color,
-        rounds: {
-          13: 0,
-        },
+        rounds: startingRounds(),
       };
     }
 

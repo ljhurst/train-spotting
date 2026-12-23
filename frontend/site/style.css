@@ -7,8 +7,36 @@
   display: block;
 }
 
+.table td {
+  padding-inline: 0.375em;
+}
+
+/* Names stay in view while the rounds scroll sideways. */
+.table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bulma-scheme-main);
+}
+
+/* A set width, so a squeezed column can't break a name letter by letter. */
+.player-name {
+  width: max-content;
+  max-width: 12rem;
+  overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 768px) {
+  .player-name {
+    max-width: 5rem;
+  }
+}
+
+/* Text under 16px makes iOS zoom in on focus. */
 .score-input {
-  min-width: 50px;
+  min-width: 56px;
+  height: 44px;
+  font-size: 1rem;
 }
 
 .tile-heading {

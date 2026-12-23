@@ -60,6 +60,11 @@ file, so serve the site over HTTP and open <http://localhost:8000>:
 python3 -m http.server --directory frontend/site
 ```
 
+### Versioning
+
+Bump the version with `npm version <level> --no-git-tag-version` in
+`frontend/`, then update both copies in `site/index.html`. A test checks them.
+
 ### Tests
 
 With the Node version in `frontend/.nvmrc`:

@@ -139,7 +139,7 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
   function createPlayerRow(name, color) {
     const scoreCells = ROUNDS.map(
       (round) =>
-        `<td><input class="input is-small score-input" type="number" data-round="${round}"></td>`,
+        `<td><input class="input score-input" type="number" data-round="${round}"></td>`,
     ).join('');
 
     const row = document.createElement('tr');
@@ -158,7 +158,7 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
             <div class="level is-mobile">
                 <div class="level-left">
                     <div class="level-item">
-                        <span class="player-name mr-4"></span>
+                        <span class="player-name mr-2"></span>
                         <figure class="image is-32x32"><img class="is-rounded" src="assets/${color}-train.jpg"></figure>
                     </div>
                 </div>

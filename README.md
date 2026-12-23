@@ -14,7 +14,7 @@ Served over HTTPS through CloudFront from a private S3 bucket.
 ```tree
 .
 ├── frontend/  # <-- npm project for the website
-│   ├── site/  # <-- Static website files, the only part deployed
+│   ├── site/  # <-- Website source, built into dist/ and deployed
 │   └── tests/ # <-- Vitest tests
 ├── infra/     # <-- Terraform infrastructure as code
 ├── LICENSE
@@ -24,7 +24,7 @@ Served over HTTPS through CloudFront from a private S3 bucket.
 ## Deployment
 
 Merging to `main` deploys both the infrastructure (`infra/`) and the site
-(`frontend/site/`, synced to the bucket root with `--delete`) through
+(built into `frontend/dist/`, synced to the bucket root with `--delete`) through
 [stych](https://github.com/ljhurst/stych)'s shared workflows. GitHub Actions
 authenticates with OIDC; no AWS credentials are stored in the repo.
 
@@ -46,29 +46,28 @@ export AWS_PROFILE=train-spotting-deploy
 terraform -chdir=infra init
 terraform -chdir=infra plan
 terraform -chdir=infra apply
-aws s3 sync frontend/site/ s3://lj-train-spotting/ --delete
+(cd frontend && npm ci && npm run build)
+aws s3 sync frontend/dist/ s3://lj-train-spotting/ --delete
 ```
 
 ## Development
 
-### Running the Site
-
-There is no build step. The scripts are ES modules, which don't load from a
-file, so serve the site over HTTP and open <http://localhost:8000>:
-
-```bash
-python3 -m http.server --directory frontend/site
-```
-
-### Tests
+### Running and testing
 
 With the Node version in `frontend/.nvmrc`:
 
 ```bash
 cd frontend
 npm ci
+npm run dev         # serve the site with live reload
 npm test            # or npm run test:watch
+npm run build       # then npm run preview, to check the built site
 ```
+
+### Versioning
+
+The footer shows the version in `frontend/package.json`. Bump it with
+`npm version <level> --no-git-tag-version` in `frontend/`.
 
 ### Code Conventions
 
@@ -92,5 +91,6 @@ pre-commit run --all-files
 - CSS
 - Styling via [Bulma](https://bulma.io/)
 - Charts by [Chart.js](https://www.chartjs.org/)
+- Built with [Vite](https://vite.dev/)
 - Hosting via [AWS S3](https://aws.amazon.com/s3/)
 - Infrastructure as Code via [Terraform](https://www.terraform.io/)

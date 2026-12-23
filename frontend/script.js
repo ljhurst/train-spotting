@@ -123,18 +123,7 @@
   }
 
   function addPlayerDataset(name, colorName) {
-    let color;
-    if (colorName) {
-      color = COLORS[colorName];
-    } else {
-      color = `
-                rgb(
-                    ${Math.floor(Math.random() * 256)},
-                    ${Math.floor(Math.random() * 256)},
-                    ${Math.floor(Math.random() * 256)}
-                )
-            `;
-    }
+    const color = COLORS[colorName];
 
     config.data.datasets.push({
       backgroundColor: color,
@@ -258,9 +247,15 @@
       return;
     }
 
+    const selectPlayerColor = document.getElementById('select-player-color');
+    if (!selectPlayerColor.value) {
+      selectPlayerColor.setCustomValidity('Pick a train color');
+      selectPlayerColor.reportValidity();
+      return;
+    }
+
     inputAddPlayer.value = '';
 
-    const selectPlayerColor = document.getElementById('select-player-color');
     const newPlayerColor = selectPlayerColor.value;
     selectPlayerColor.value = '';
 
@@ -270,6 +265,12 @@
   document.getElementById('input-add-player').addEventListener('input', (e) => {
     e.target.setCustomValidity('');
   });
+
+  document
+    .getElementById('select-player-color')
+    .addEventListener('change', (e) => {
+      e.target.setCustomValidity('');
+    });
 
   document
     .getElementById('btn-download-results')

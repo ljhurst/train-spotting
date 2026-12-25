@@ -100,10 +100,8 @@
 }
 
 .bottom-bar {
-  position: fixed;
+  position: sticky;
   z-index: 10;
-  left: 0;
-  right: 0;
   bottom: 0;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--bulma-border);
@@ -114,8 +112,4 @@
 .bottom-bar .button {
   width: 100%;
   max-width: 400px;
-}
-
-body:has(#setup-screen:not([hidden])) {
-  padding-bottom: 80px;
 }

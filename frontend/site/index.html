@@ -33,41 +33,43 @@
         </div>
     </section>
 
-    <section id="setup-screen" class="section pt-0">
-        <div class="container">
-            <div id="setup-slot">
-                <div id="players-panel" class="columns is-desktop is-variable is-6 is-flex-direction-row-reverse">
-                    <div class="column">
-                        <div class="box">
-                            <h2 id="player-count" class="title is-5">Players (0)</h2>
-                            <div id="player-list"></div>
+    <div id="setup-screen">
+        <section class="section pt-0">
+            <div class="container">
+                <div id="setup-slot">
+                    <div id="players-panel" class="columns is-desktop is-variable is-6 is-flex-direction-row-reverse">
+                        <div class="column">
+                            <div class="box">
+                                <h2 id="player-count" class="title is-5">Players (0)</h2>
+                                <div id="player-list"></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="column">
-                        <div class="box">
-                            <h2 class="title is-5">Add a player</h2>
-                            <form id="form-add-player" novalidate>
-                                <div class="field">
-                                    <label class="label" for="input-add-player">Name</label>
-                                    <div class="control">
-                                        <input id="input-add-player" class="input is-medium" type="text" autocomplete="off">
+                        <div class="column">
+                            <div class="box">
+                                <h2 class="title is-5">Add a player</h2>
+                                <form id="form-add-player" novalidate>
+                                    <div class="field">
+                                        <label class="label" for="input-add-player">Name</label>
+                                        <div class="control">
+                                            <input id="input-add-player" class="input is-medium" type="text" autocomplete="off">
+                                        </div>
                                     </div>
-                                </div>
-                                <fieldset class="field">
-                                    <legend class="label">Pick a train</legend>
-                                    <div id="train-picker" class="swatches"></div>
-                                </fieldset>
-                                <button id="btn-add-player" type="submit" class="button is-success is-outlined is-medium is-fullwidth">Add player</button>
-                            </form>
+                                    <fieldset class="field">
+                                        <legend class="label">Pick a train</legend>
+                                        <div id="train-picker" class="swatches"></div>
+                                    </fieldset>
+                                    <button id="btn-add-player" type="submit" class="button is-success is-outlined is-medium is-fullwidth">Add player</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
         <div class="bottom-bar">
             <button id="btn-play" type="button" class="button is-link is-medium" disabled>Let's play</button>
         </div>
-    </section>
+    </div>
 
     <section id="play-screen" class="section pt-0" hidden>
         <h2 class="title">

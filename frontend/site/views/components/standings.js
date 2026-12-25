@@ -5,10 +5,8 @@ import { savedRounds } from '../../game/rounds.js';
 import { standings } from '../../game/standings.js';
 import { playerLine } from './player-line.js';
 
-/** The ranked players. `onPick` gets the tapped name, or null when untapped. */
-export function createStandings({ onPick, redraw }) {
-  let picked = null;
-
+/** The ranked players. Tapping one picks them out. */
+export function createStandings({ selection }) {
   return {
     view({ players }) {
       if (savedRounds(players) === 0) {
@@ -22,28 +20,15 @@ export function createStandings({ onPick, redraw }) {
       </div>`;
     },
 
-    toggle,
-
     reveal() {
       document
         .getElementById('standings')
         .scrollIntoView({ behavior: 'smooth' });
     },
-
-    reset() {
-      picked = null;
-      onPick(null);
-    },
   };
 
-  function toggle(name) {
-    picked = name === picked ? null : name;
-    onPick(picked);
-    redraw();
-  }
-
   function row({ rank, name, color, last, total }) {
-    return html`<button type="button" class="standing-row player-line is-plain" data-name=${name} aria-pressed=${String(name === picked)} @click=${() => toggle(name)}>${playerLine(
+    return html`<button type="button" class="standing-row player-line is-plain" data-name=${name} aria-pressed=${String(name === selection.name)} @click=${() => selection.toggle(name)}>${playerLine(
       {
         color,
         leading: html`<span class="standing-rank">${rank}</span>`,

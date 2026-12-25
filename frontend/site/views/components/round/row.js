@@ -1,6 +1,6 @@
 import { html, nothing } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
-import { playerLine } from './player-line.js';
+import { playerLine } from '../player-line.js';
 
 /**
  * A player's score box. Given their `standing`, the row also shows it, and the

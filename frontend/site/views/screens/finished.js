@@ -6,7 +6,7 @@ import { winner } from '../components/winner.js';
 
 export function finishedScreen(
   game,
-  { entry, ranking, graph, sheet, finalBar },
+  { card, ranking, graph, sheet, finalBar },
 ) {
   const standings = ranking.view(game);
   // Reads graph first when stacked, standings first side by side.
@@ -24,7 +24,7 @@ export function finishedScreen(
         ${sheet.view(game)}
         <details id="fix-score" class="box">
           <summary class="has-text-weight-bold">Fix a score</summary>
-          <div class="embedded mt-4">${entry.view(game)}</div>
+          <div class="embedded mt-4">${card.view(game)}</div>
         </details>
       </div>
     </section>

@@ -5,7 +5,7 @@ import { graphCard } from '../components/graph-card.js';
 import { playersPanel } from '../components/players-panel.js';
 
 export function playScreen(game, views) {
-  const { entry, ranking, graph, sheet, options } = views;
+  const { card, bar, ranking, graph, sheet, options } = views;
   // A wide scorecard carries the standings itself.
   const standings = wideScreen.matches
     ? nothing
@@ -16,7 +16,7 @@ export function playScreen(game, views) {
       <div class="container is-max-desktop">
         <div class="columns is-desktop">
           <div id="score-column" class="column">
-            <div class="block">${entry.view(game)}</div>
+            <div class="block">${card.view(game)}</div>
             ${standings}
           </div>
           <div id="graph-column" class="column">${graphCard(graph)}</div>
@@ -25,6 +25,6 @@ export function playScreen(game, views) {
         ${options.view(playersPanel(game, views))}
       </div>
     </section>
-    ${entry.bar()}
+    ${bar.view(game)}
   </div>`;
 }

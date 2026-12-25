@@ -21,13 +21,22 @@ Chart.register(
   Tooltip,
 );
 
-/** A running-total line per player, redrawn from the players given to `show`. */
-export function createGraph(canvas) {
+/**
+ * A running-total line per player, redrawn from the players given to `show`.
+ * `element` holds the drawing, to be placed wherever it should appear.
+ */
+export function createGraph() {
+  const element = document.createElement('div');
+  element.id = 'canvas-container';
+  const canvas = element.appendChild(document.createElement('canvas'));
+  canvas.id = 'canvas';
   const chart = new Chart(canvas.getContext('2d'), chartConfig());
   let shown = [];
   let highlighted = null;
 
   return {
+    element,
+
     show(players) {
       const { datasets } = chart.data;
       shown = players;

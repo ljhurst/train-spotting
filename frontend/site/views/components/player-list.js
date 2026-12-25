@@ -1,46 +1,34 @@
-import { html, render } from 'lit-html';
+import { html } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
-import { hasScores } from '../game/players.js';
+import { hasScores } from '../../game/players.js';
 import { playerLine } from './player-line.js';
 
 /**
  * Who is in the game. `onRemove` gets a name, after a confirmation if that
  * player has scores to lose.
  */
-export function createPlayerList({ onRemove }) {
-  const list = document.getElementById('player-list');
-  const count = document.getElementById('player-count');
-  let players = [];
+export function createPlayerList({ onRemove, redraw }) {
   let confirming = null;
 
   return {
-    show(game) {
-      players = game.players;
-      draw();
+    view({ players }) {
+      return html`<h2 id="player-count" class="title is-5">Players (${players.length})</h2>
+        <div id="player-list">${repeat(
+          players,
+          ({ name }) => name,
+          (player) =>
+            player.name === confirming ? confirmation(player) : row(player),
+        )}</div>`;
     },
 
     reset() {
       confirming = null;
-      draw();
     },
   };
 
-  function draw() {
-    count.textContent = `Players (${players.length})`;
-    render(
-      repeat(
-        players,
-        ({ name }) => name,
-        (player) =>
-          player.name === confirming ? confirmation(player) : row(player),
-      ),
-      list,
-    );
-  }
-
   function ask(name) {
     confirming = name;
-    draw();
+    redraw();
   }
 
   function remove(name) {

@@ -3,7 +3,7 @@ import { totalScore } from '../game/rounds.js';
 /** Saves the game's results as a JSON file. */
 export function downloadResults(players) {
   const results = buildResults(players, Date.now());
-  const anchor = document.getElementById('anchor-download');
+  const anchor = document.createElement('a');
 
   anchor.setAttribute(
     'href',

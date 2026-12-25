@@ -1,3 +1,4 @@
+import { render } from 'lit-html';
 import { version } from '../package.json';
 import {
   correctScore,
@@ -10,32 +11,32 @@ import {
 import { createGraph } from './graph/chart.js';
 import { downloadResults } from './results/download.js';
 import { getGame, saveGame } from './storage/session.js';
-import { createAddPlayerForm } from './views/add-player-form.js';
+import { app } from './views/app.js';
 import { wideScreen } from './views/breakpoint.js';
-import { createFinalResults } from './views/final-results.js';
-import { createGameOptions } from './views/game-options.js';
-import { createPlayerList } from './views/player-list.js';
-import { createRoundEntry } from './views/round-entry.js';
-import { createRoundSheet } from './views/round-sheet.js';
-import { revealRound, showScreen } from './views/screens.js';
-import { createStandings } from './views/standings.js';
+import { createAddPlayerForm } from './views/components/add-player-form.js';
+import { createFinalBar } from './views/components/final-bar.js';
+import { createGameOptions } from './views/components/game-options.js';
+import { createPlayerList } from './views/components/player-list.js';
+import { createRoundEntry } from './views/components/round-entry.js';
+import { createRoundSheet } from './views/components/round-sheet.js';
+import { createStandings } from './views/components/standings.js';
 
 document.getElementById('app-version').textContent = `v${version}`;
 
-const graph = createGraph(document.getElementById('canvas'));
+const root = document.getElementById('app');
+const graph = createGraph();
 
 const entry = createRoundEntry({
   onSave: (scores) => commit(playRound(getGame(), scores)),
   onEdit: (name, round, score) =>
     commit(correctScore(getGame(), name, round, score)),
   onPickName: (name) => ranking.toggle(name),
+  onShowLeaders: () => ranking.reveal(),
+  redraw: draw,
 });
 
 const sheet = createRoundSheet({
-  onPick: (index) => {
-    entry.goTo(index);
-    revealRound();
-  },
+  onPick: (index) => entry.reveal(index),
 });
 
 const ranking = createStandings({
@@ -43,6 +44,7 @@ const ranking = createStandings({
     graph.highlight(name);
     entry.markPicked(name);
   },
+  redraw: draw,
 });
 
 const form = createAddPlayerForm({
@@ -51,23 +53,42 @@ const form = createAddPlayerForm({
 });
 
 const list = createPlayerList({
-  onRemove: (name) => commit(leave(getGame(), name)),
+  onRemove: (name) => {
+    entry.forget(name);
+    commit(leave(getGame(), name));
+  },
+  redraw: draw,
 });
 
-const results = createFinalResults({
+const finalBar = createFinalBar({
   onDownload: () => downloadResults(getPlayers()),
   onNewGame: startOver,
+  redraw: draw,
 });
 
-createGameOptions({ onQuit: startOver });
-
-document.getElementById('btn-play').addEventListener('click', () => {
-  commit(start(getGame()));
-  window.scrollTo(0, 0);
+const options = createGameOptions({
+  onQuit: startOver,
+  redraw: draw,
 });
 
-wideScreen.addEventListener('change', () => render(getGame()));
-render(getGame());
+const views = {
+  entry,
+  sheet,
+  ranking,
+  form,
+  list,
+  finalBar,
+  options,
+  graph,
+  onPlay: () => {
+    commit(start(getGame()));
+    window.scrollTo(0, 0);
+  },
+};
+
+wideScreen.addEventListener('change', draw);
+graph.show(getPlayers());
+draw();
 
 function getPlayers() {
   return getGame().players;
@@ -77,23 +98,17 @@ function startOver(choice) {
   entry.reset();
   list.reset();
   ranking.reset();
-  results.reset();
+  finalBar.reset();
   commit(reset(getGame(), choice));
   window.scrollTo(0, 0);
 }
 
 function commit(game) {
   saveGame(game);
-  render(game);
+  graph.show(game.players);
+  draw();
 }
 
-function render(game) {
-  graph.show(game.players);
-  list.show(game);
-  form.show(game);
-  entry.show(game);
-  sheet.show(game);
-  ranking.show(game);
-  results.show(game);
-  showScreen(game);
+function draw() {
+  render(app(getGame(), views), root);
 }

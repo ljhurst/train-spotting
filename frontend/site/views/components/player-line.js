@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit-html';
-import { trainImage } from '../trains.js';
+import { trainImage } from '../../trains.js';
 
 /**
  * The inside of a row about one player: their train and name, with anything that

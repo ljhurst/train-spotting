@@ -3,7 +3,6 @@ import {
   correctScore,
   join,
   leave,
-  phase,
   playRound,
   reset,
   start,
@@ -26,18 +25,7 @@ document.getElementById('app-version').textContent = `v${version}`;
 const graph = createGraph(document.getElementById('canvas'));
 
 const entry = createRoundEntry({
-  onSave: (scores) => {
-    commit(playRound(getGame(), scores));
-    if (phase(getGame()) === 'finished') {
-      window.scrollTo(0, 0);
-    } else if (wideScreen.matches) {
-      entry.focusFirst();
-    } else {
-      document
-        .getElementById('standings')
-        .scrollIntoView({ behavior: 'smooth' });
-    }
-  },
+  onSave: (scores) => commit(playRound(getGame(), scores)),
   onEdit: (name, round, score) =>
     commit(correctScore(getGame(), name, round, score)),
   onPickName: (name) => ranking.toggle(name),
@@ -101,11 +89,11 @@ function commit(game) {
 
 function render(game) {
   graph.show(game.players);
-  list.show(game.players);
-  form.show(game.players);
-  entry.show(game.players);
-  sheet.show(game.players);
-  ranking.show(game.players);
-  results.show(game.players);
+  list.show(game);
+  form.show(game);
+  entry.show(game);
+  sheet.show(game);
+  ranking.show(game);
+  results.show(game);
   showScreen(game);
 }

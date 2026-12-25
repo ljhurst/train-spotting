@@ -338,6 +338,19 @@ describe('standings', () => {
     ]);
   });
 
+  it('scroll into view after a save', () => {
+    const scrolled = [];
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(
+      function () {
+        scrolled.push(this.id);
+      },
+    );
+
+    saveRound({ Ann: 9, Bob: 2 });
+
+    expect(scrolled).toEqual(['standings']);
+  });
+
   it('highlight a tapped line until it is tapped again', () => {
     saveRound({ Ann: 9, Bob: 2 });
     const [ann, bob] = chart.data.datasets;

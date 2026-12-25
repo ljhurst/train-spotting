@@ -10,8 +10,15 @@ import { scorecardHeadings, scorecardRow } from './scorecard-row.js';
  * One round's score boxes and the button that saves them. `onSave` gets a whole
  * round; `onEdit` gets one corrected score in a round already saved. On a wide
  * screen the rows also carry the standings, and `onPickName` gets a tapped name.
+ * `onShowLeaders` is called after a save that leaves them out of view.
  */
-export function createRoundEntry({ onSave, onEdit, onPickName, redraw }) {
+export function createRoundEntry({
+  onSave,
+  onEdit,
+  onPickName,
+  onShowLeaders,
+  redraw,
+}) {
   let game = { started: false, players: [] };
   let players = game.players;
   // Which round is being looked at, or null to follow the one being played.
@@ -221,9 +228,7 @@ export function createRoundEntry({ onSave, onEdit, onPickName, redraw }) {
     } else if (wideScreen.matches) {
       document.querySelector('#round-scores input')?.focus();
     } else {
-      document
-        .getElementById('standings')
-        .scrollIntoView({ behavior: 'smooth' });
+      onShowLeaders();
     }
   }
 }

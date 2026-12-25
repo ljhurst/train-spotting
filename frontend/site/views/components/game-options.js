@@ -1,11 +1,8 @@
 import { html } from 'lit-html';
 import { clearChoice } from './clear-choices.js';
 
-/**
- * The collapsed section holding the players and, behind a confirmation, quitting.
- * `views` are the ones its players panel is drawn from.
- */
-export function createGameOptions({ views, onQuit, redraw }) {
+/** The collapsed section holding the players and, behind a confirmation, quitting. */
+export function createGameOptions({ onQuit, redraw }) {
   let asking = false;
 
   const onChoice = clearChoice({
@@ -17,8 +14,6 @@ export function createGameOptions({ views, onQuit, redraw }) {
   });
 
   return {
-    views,
-
     view(panel) {
       return html`<details id="game-options" class="box mb-5">
         <summary class="has-text-weight-bold">Players and game options</summary>

@@ -3,7 +3,8 @@ import { wideScreen } from '../breakpoint.js';
 import { graphCard } from '../components/graph-card.js';
 import { playersPanel } from '../components/players-panel.js';
 
-export function playScreen(game, { entry, ranking, graph, sheet, options }) {
+export function playScreen(game, views) {
+  const { entry, ranking, graph, sheet, options } = views;
   // A wide scorecard carries the standings itself.
   const standings = wideScreen.matches
     ? nothing
@@ -20,7 +21,7 @@ export function playScreen(game, { entry, ranking, graph, sheet, options }) {
           <div id="graph-column" class="column">${graphCard(graph)}</div>
         </div>
         ${sheet.view(game)}
-        ${options.view(playersPanel(game, options.views))}
+        ${options.view(playersPanel(game, views))}
       </div>
     </section>
     ${entry.bar()}

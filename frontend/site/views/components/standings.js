@@ -23,6 +23,12 @@ export function createStandings({ onPick, redraw }) {
 
     toggle,
 
+    reveal() {
+      document
+        .getElementById('standings')
+        .scrollIntoView({ behavior: 'smooth' });
+    },
+
     reset() {
       picked = null;
       onPick(null);

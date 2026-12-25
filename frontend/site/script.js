@@ -31,6 +31,7 @@ const entry = createRoundEntry({
   onEdit: (name, round, score) =>
     commit(correctScore(getGame(), name, round, score)),
   onPickName: (name) => ranking.toggle(name),
+  onShowLeaders: () => ranking.reveal(),
   redraw: draw,
 });
 
@@ -66,7 +67,6 @@ const finalBar = createFinalBar({
 });
 
 const options = createGameOptions({
-  views: { list, form },
   onQuit: startOver,
   redraw: draw,
 });

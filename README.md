@@ -91,6 +91,8 @@ Then make sure everything is working with
 pre-commit run --all-files
 ```
 
+The type check hook needs `npm ci` to have been run in `frontend/`.
+
 ## Tech Stack
 
 - [TypeScript](https://www.typescriptlang.org/)

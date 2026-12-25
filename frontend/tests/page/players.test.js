@@ -189,6 +189,27 @@ describe('scoring a round', () => {
     expect(chartLines()).toEqual({ Ann: [0, 5], Bob: [0, 2] });
   });
 
+  it('keeps typed numbers while looking at an earlier round', () => {
+    saveRound({ Ann: 5, Bob: 2 });
+    type('Ann', 7);
+
+    document.getElementById('btn-previous-round').click();
+    saveButton().click();
+
+    expect(roundNumber()).toBe('Round 2 of 13');
+    expect(scoreInput('Ann').value).toBe('7');
+  });
+
+  it('forgets what was typed for a removed player', () => {
+    addPlayer('Cat', 'green');
+    type('Cat', 9);
+
+    removePlayer('Cat');
+    addPlayer('Cat', 'green');
+
+    expect(scoreInput('Cat').value).toBe('');
+  });
+
   it('fixes an earlier round from All rounds', () => {
     saveRound({ Ann: 5, Bob: 2 });
     saveRound({ Ann: 1, Bob: 1 });

@@ -17,6 +17,8 @@ export function createRoundEntry({ onSave, onEdit }) {
   // Which round is being looked at, or null to follow the one being played.
   let viewing = null;
   let shown = '';
+  // Numbers typed for the round being played, by name, until it is saved.
+  const draft = new Map();
 
   previous.addEventListener('click', () => goTo(index() - 1));
   next.addEventListener('click', () => goTo(index() + 1));
@@ -32,11 +34,15 @@ export function createRoundEntry({ onSave, onEdit }) {
       inputs().map((input) => [input.dataset.name, Number(input.value)]),
     );
     viewing = null;
+    draft.clear();
     onSave(round, entered);
   });
 
   scores.addEventListener('input', ({ target }) => {
     target.value = target.value.replace(/\D/g, '');
+    if (index() >= savedRounds(players)) {
+      draft.set(target.dataset.name, target.value);
+    }
     updateBar();
   });
 
@@ -72,6 +78,11 @@ export function createRoundEntry({ onSave, onEdit }) {
   return {
     show(nextPlayers) {
       players = nextPlayers;
+      for (const name of draft.keys()) {
+        if (!players.some((player) => player.name === name)) {
+          draft.delete(name);
+        }
+      }
       render();
     },
 
@@ -80,6 +91,7 @@ export function createRoundEntry({ onSave, onEdit }) {
     reset() {
       viewing = null;
       shown = '';
+      draft.clear();
     },
   };
 
@@ -127,19 +139,14 @@ export function createRoundEntry({ onSave, onEdit }) {
       return;
     }
 
-    // Keep what is typed when the same round gains or loses a player.
-    const sameRound = shown.startsWith(`[${round},false,`);
-    const typed = new Map(
-      sameRound ? inputs().map((i) => [i.dataset.name, i.value]) : [],
-    );
     shown = key;
 
     scores.replaceChildren(
       ...players.map((player, position) => {
         const row = createRow(player, position);
         const input = row.querySelector('input');
-        input.value =
-          player.rounds[ROUNDS[round]] ?? typed.get(player.name) ?? '';
+        const typed = round < saved ? undefined : draft.get(player.name);
+        input.value = typed ?? player.rounds[ROUNDS[round]] ?? '';
         return row;
       }),
     );

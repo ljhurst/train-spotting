@@ -129,6 +129,12 @@ describe('a game', () => {
     expect(chart.data.datasets[0]).toBe(line);
   });
 
+  it('draws the white train in gray', () => {
+    addPlayer('Ann', 'white');
+
+    expect(chart.data.datasets[0].borderColor).toBe('#b5b5b5');
+  });
+
   it('forgets a removed player', async () => {
     addPlayer('Ann');
     addPlayer('Bob', 'blue');

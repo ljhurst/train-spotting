@@ -12,13 +12,13 @@ describe('unusual names', () => {
     'scores, restores and removes %s',
     async (name) => {
       addPlayer(name);
-      enterScore(name, 12, 5);
+      saveRound({ [name]: 5 });
 
       expect(chartLines()).toEqual({ [name]: [0, 5] });
 
       await loadPage();
 
-      expect(scoreInput(name, 12).value).toBe('5');
+      expect(sheetScores()).toEqual([['5']]);
 
       removePlayer(name);
 
@@ -30,11 +30,11 @@ describe('unusual names', () => {
   it('keeps players with overlapping names apart', () => {
     addPlayer('Alice');
     addPlayer('Al', 'blue');
-    enterScore('Al', 12, 5);
+    saveRound({ Alice: 1, Al: 5 });
     removePlayer('Al');
 
     expect(playerNames()).toEqual(['Alice']);
-    expect(chartLines()).toEqual({ Alice: [0] });
+    expect(chartLines()).toEqual({ Alice: [0, 1] });
   });
 });
 
@@ -82,7 +82,7 @@ describe('setting up', () => {
     addPlayer('Ann');
     addPlayer('Bob', 'blue');
     play();
-    enterScore('Ann', 12, 5);
+    saveRound({ Ann: 5, Bob: 2 });
 
     await loadPage();
 
@@ -114,7 +114,7 @@ describe('setting up', () => {
 describe('removing a player with scores', () => {
   beforeEach(() => {
     addPlayer('Ann');
-    enterScore('Ann', 12, 5);
+    saveRound({ Ann: 5 });
     listButton('remove', 'Ann').click();
   });
 
@@ -135,7 +135,8 @@ describe('quitting', () => {
     addPlayer('Ann');
     addPlayer('Bob', 'blue');
     play();
-    enterScore('Ann', 12, 5);
+    saveRound({ Ann: 5, Bob: 2 });
+    type('Ann', 9);
     document.getElementById('btn-quit').click();
   });
 
@@ -143,7 +144,7 @@ describe('quitting', () => {
     document.getElementById('btn-keep-playing').click();
 
     expect(screen()).toBe('play');
-    expect(scoreInput('Ann', 12).value).toBe('5');
+    expect(scoreInput('Ann').value).toBe('9');
   });
 
   it('erases scores, keeps players and returns to setup', () => {
@@ -152,19 +153,122 @@ describe('quitting', () => {
     expect(screen()).toBe('setup');
     expect(playerNames()).toEqual(['Ann', 'Bob']);
     expect(chartLines()).toEqual({ Ann: [0], Bob: [0] });
+    expect(scoreInput('Ann').value).toBe('');
+  });
+});
+
+describe('scoring a round', () => {
+  beforeEach(() => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+  });
+
+  it('saves only once every player has a score', () => {
+    type('Ann', 5);
+
+    expect(saveButton().disabled).toBe(true);
+    expect(chartLines()).toEqual({ Ann: [0], Bob: [0] });
+
+    type('Bob', 0);
+    saveButton().click();
+
+    expect(chartLines()).toEqual({ Ann: [0, 5], Bob: [0, 0] });
+    expect(roundNumber()).toBe('Round 2 of 13');
+    expect(scoreInput('Ann').value).toBe('');
+  });
+
+  it('returns to the next round on reload, without unsaved numbers', async () => {
+    saveRound({ Ann: 5, Bob: 2 });
+    type('Ann', 7);
+
+    await loadPage();
+
+    expect(roundNumber()).toBe('Round 2 of 13');
+    expect(scoreInput('Ann').value).toBe('');
+    expect(chartLines()).toEqual({ Ann: [0, 5], Bob: [0, 2] });
+  });
+
+  it('fixes an earlier round from All rounds', () => {
+    saveRound({ Ann: 5, Bob: 2 });
+    saveRound({ Ann: 1, Bob: 1 });
+
+    pickRound(0);
+    fix('Ann', 8);
+
+    expect(chartLines()).toEqual({ Ann: [0, 8, 9], Bob: [0, 2, 3] });
+    expect(saveButton().textContent).toBe('Back to double 10');
+
+    saveButton().click();
+
+    expect(roundNumber()).toBe('Round 3 of 13');
+  });
+
+  it('restores an emptied box in an earlier round', () => {
+    saveRound({ Ann: 5, Bob: 2 });
+
+    document.getElementById('btn-previous-round').click();
+    fix('Ann', '');
+
+    expect(scoreInput('Ann').value).toBe('5');
+    expect(chartLines().Ann).toEqual([0, 5]);
+  });
+
+  it('scores a late joiner zero for saved rounds', () => {
+    saveRound({ Ann: 5, Bob: 2 });
+    type('Ann', 7);
+
+    addPlayer('Cat', 'green');
+
+    expect(chartLines().Cat).toEqual([0, 0]);
+    expect(roundNumber()).toBe('Round 2 of 13');
+    expect(scoreInput('Ann').value).toBe('7');
+  });
+
+  it('finishes the game on the thirteenth round', () => {
+    for (let round = 0; round < 12; round++) {
+      saveRound({ Ann: 1, Bob: 2 });
+    }
+
+    expect(saveButton().textContent).toBe('Finish game');
+
+    saveRound({ Ann: 1, Bob: 2 });
+
+    expect(document.getElementById('round-bar').hidden).toBe(true);
+    expect(chartLines().Ann.at(-1)).toBe(13);
+  });
+
+  it('keeps only digits', () => {
+    type('Ann', '-1a2');
+
+    expect(scoreInput('Ann').value).toBe('12');
+  });
+
+  it('moves down the boxes on Enter, then to Save', () => {
+    type('Ann', 5);
+    type('Bob', 2);
+    scoreInput('Ann').focus();
+
+    press(scoreInput('Ann'), 'Enter');
+
+    expect(document.activeElement).toBe(scoreInput('Bob'));
+
+    press(scoreInput('Bob'), 'Tab');
+
+    expect(document.activeElement).toBe(saveButton());
   });
 });
 
 describe('a game', () => {
   it('keeps the starting point after quitting', () => {
     addPlayer('Ann');
-    enterScore('Ann', 12, 7);
+    saveRound({ Ann: 7 });
 
     quitGame();
 
     expect(chartLines()).toEqual({ Ann: [0] });
 
-    enterScore('Ann', 12, 5);
+    saveRound({ Ann: 5 });
 
     expect(chartLines()).toEqual({ Ann: [0, 5] });
   });
@@ -172,48 +276,24 @@ describe('a game', () => {
   it('restores players and scores on reload', async () => {
     addPlayer('Ann');
     addPlayer('Bob', 'blue');
-    enterScore('Ann', 12, 5);
-    enterScore('Ann', 11, 3);
+    saveRound({ Ann: 5, Bob: 0 });
+    saveRound({ Ann: 3, Bob: 1 });
 
     await loadPage();
 
     expect(playerNames()).toEqual(['Ann', 'Bob']);
-    expect(scoreInput('Ann', 11).value).toBe('3');
-    expect(chartLines()).toEqual({ Ann: [0, 5, 8], Bob: [0] });
-  });
-
-  it('restores a cleared score as an empty box', async () => {
-    addPlayer('Ann');
-    enterScore('Ann', 12, 5);
-    enterScore('Ann', 12, '');
-
-    await loadPage();
-
-    expect(scoreInput('Ann', 12).value).toBe('');
-    expect(chartLines()).toEqual({ Ann: [0] });
-  });
-
-  it('tabs through every player before the next round', () => {
-    addPlayer('Ann');
-    addPlayer('Bob', 'blue');
-    addPlayer('Cat', 'green');
-    removePlayer('Cat');
-
-    const order = [
-      scoreInput('Ann', 12),
-      scoreInput('Bob', 12),
-      scoreInput('Ann', 11),
-      scoreInput('Bob', 11),
-    ].map((input) => input.tabIndex);
-
-    expect(order).toEqual([10, 11, 12, 13]);
+    expect(sheetScores()).toEqual([
+      ['5', '0'],
+      ['3', '1'],
+    ]);
+    expect(chartLines()).toEqual({ Ann: [0, 5, 8], Bob: [0, 0, 1] });
   });
 
   it('keeps each line its own chart dataset as scores change', () => {
     addPlayer('Ann');
     const [line] = chart.data.datasets;
 
-    enterScore('Ann', 12, 5);
+    saveRound({ Ann: 5 });
     addPlayer('Bob', 'blue');
 
     expect(chart.data.datasets[0]).toBe(line);
@@ -232,24 +312,6 @@ describe('a game', () => {
     await loadPage();
 
     expect(playerNames()).toEqual(['Ann', '2']);
-  });
-
-  it('plots a score under its own round', () => {
-    addPlayer('Ann');
-    enterScore('Ann', 10, 8);
-
-    expect(chartLines()).toEqual({ Ann: [0, null, null, 8] });
-    expect(chart.data.datasets[0].spanGaps).toBe(true);
-  });
-
-  it('keeps the total past a cleared score', () => {
-    addPlayer('Ann');
-    enterScore('Ann', 12, 5);
-    enterScore('Ann', 11, 3);
-    enterScore('Ann', 10, 2);
-    enterScore('Ann', 11, '');
-
-    expect(chartLines()).toEqual({ Ann: [0, 5, null, 7] });
   });
 
   it('forgets a removed player', async () => {
@@ -271,8 +333,8 @@ describe('a game', () => {
       },
     );
     addPlayer('Ann');
-    enterScore('Ann', 12, 5);
-    enterScore('Ann', 11, 3);
+    saveRound({ Ann: 5 });
+    saveRound({ Ann: 3 });
 
     document.getElementById('btn-download-results').click();
 
@@ -300,31 +362,59 @@ function addPlayer(name, color = 'red') {
   document.getElementById('btn-add-player').click();
 }
 
-function playerRows() {
-  return [...document.querySelectorAll('tbody tr')];
-}
-
 function playerNames() {
-  return playerRows().map((row) => row.cells[0].textContent.trim());
+  return [...document.querySelectorAll('#round-scores label')].map(
+    (label) => label.textContent,
+  );
 }
 
-function playerRow(name) {
-  return playerRows()[playerNames().indexOf(name)];
+function scoreInput(name) {
+  return [...document.querySelectorAll('#round-scores input')].find(
+    (input) => input.dataset.name === name,
+  );
 }
 
-function scoreInput(name, round) {
-  return playerRow(name).querySelectorAll('input.score-input')[12 - round];
+function type(name, score) {
+  const input = scoreInput(name);
+  input.value = String(score);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-function enter(input, value) {
-  input.value = value;
-  input.dispatchEvent(new Event('change'));
+function fix(name, score) {
+  type(name, score);
+  scoreInput(name).dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-function enterScore(name, round, score) {
-  enter(scoreInput(name, round), String(score));
+function press(target, key) {
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+  );
 }
 
+function saveButton() {
+  return document.getElementById('btn-save-round');
+}
+
+function saveRound(scores) {
+  for (const [name, score] of Object.entries(scores)) {
+    type(name, score);
+  }
+  saveButton().click();
+}
+
+function roundNumber() {
+  return document.getElementById('round-number').textContent;
+}
+
+function sheetScores() {
+  return [...document.querySelectorAll('#round-sheet tr')]
+    .slice(1)
+    .map((row) => [...row.querySelectorAll('td')].map((td) => td.textContent));
+}
+
+function pickRound(index) {
+  document.querySelector(`#round-sheet [data-round="${index}"]`).click();
+}
 function listButton(action, name) {
   return [...document.querySelectorAll(`[data-action="${action}"]`)].find(
     (button) => button.dataset.name === name,

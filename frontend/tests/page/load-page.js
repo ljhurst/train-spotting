@@ -31,6 +31,7 @@ export async function loadPage() {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
 
   vi.stubGlobal('scrollTo', () => {});
+  HTMLElement.prototype.scrollIntoView = () => {};
 
   vi.resetModules();
   vi.doMock('chart.js', () => ({

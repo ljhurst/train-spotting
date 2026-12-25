@@ -1,3 +1,5 @@
+import { ROUNDS, savedRounds } from './rounds.js';
+
 /** Why the name cannot join the game, or an empty string if it can. */
 export function getPlayerNameError(name, players) {
   if (!name) {
@@ -11,13 +13,19 @@ export function getPlayerNameError(name, players) {
   return '';
 }
 
-/** The players with `name` added, unscored. A player already in stays as is. */
+/**
+ * The players with `name` added, scoring zero for rounds already saved. A player
+ * already in stays as is.
+ */
 export function addPlayer(players, name, color) {
   if (hasPlayer(players, name)) {
     return players;
   }
 
-  return [...players, { name, color, rounds: {} }];
+  const missed = ROUNDS.slice(0, savedRounds(players));
+  const rounds = Object.fromEntries(missed.map((round) => [round, 0]));
+
+  return [...players, { name, color, rounds }];
 }
 
 /** The players without `name`. */
@@ -31,6 +39,14 @@ export function setScore(players, name, round, score) {
     player.name === name
       ? { ...player, rounds: { ...player.rounds, [round]: score } }
       : player,
+  );
+}
+
+/** The players with one round scored, from a map of name to score. */
+export function saveRound(players, round, scores) {
+  return players.reduce(
+    (saved, { name }) => setScore(saved, name, round, scores.get(name)),
+    players,
   );
 }
 

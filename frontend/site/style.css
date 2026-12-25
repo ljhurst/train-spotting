@@ -9,19 +9,6 @@
   display: block;
 }
 
-.score-input {
-  min-width: 50px;
-}
-
-.tile-heading {
-  text-align: center;
-}
-
-.tile-image {
-  min-width: 50px;
-  border-radius: 5px;
-}
-
 [hidden] {
   /* biome-ignore lint/complexity/noImportantStyles: Bulma's display classes would otherwise show hidden elements. */
   display: none !important;
@@ -112,4 +99,54 @@
 .bottom-bar .button {
   width: 100%;
   max-width: 400px;
+}
+
+.round-card {
+  max-width: 430px;
+  margin-left: auto;
+  margin-right: auto;
+  scroll-margin-top: 12px;
+}
+
+.round-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.round-tile {
+  display: block;
+  width: 110px;
+  margin: auto;
+  border-radius: 6px;
+}
+
+.round-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.round-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.input.round-score {
+  width: 84px;
+  height: 46px;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+#round-sheet th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--bulma-scheme-main);
 }

@@ -1,22 +1,24 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getScores, saveScores } from '../../site/storage/session.js';
+import { getGame, saveGame } from '../../site/storage/session.js';
 
 beforeEach(() => {
   sessionStorage.clear();
 });
 
 describe('session storage', () => {
-  it('is empty before anything is saved', () => {
-    expect(getScores()).toEqual({});
+  it('has no players before anything is saved', () => {
+    expect(getGame()).toEqual({ players: [] });
   });
 
-  it('keeps the saved shape under the same key', () => {
-    const scores = { Ann: { color: 'red', rounds: { 13: 0 } } };
+  it('keeps the saved shape under one key', () => {
+    const game = {
+      players: [{ name: 'Ann', color: 'red', rounds: { 12: 5 } }],
+    };
 
-    saveScores(scores);
+    saveGame(game);
 
-    expect(JSON.parse(sessionStorage.getItem('scores'))).toEqual(scores);
-    expect(getScores()).toEqual(scores);
+    expect(JSON.parse(sessionStorage.getItem('game'))).toEqual(game);
+    expect(getGame()).toEqual(game);
   });
 });

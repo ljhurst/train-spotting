@@ -1,8 +1,8 @@
 import { totalScore } from '../scores/rounds.js';
 
 /** Saves the game's results as a JSON file. */
-export function downloadResults(scores) {
-  const results = buildResults(scores, Date.now());
+export function downloadResults(players) {
+  const results = buildResults(players, Date.now());
   const anchor = document.getElementById('anchor-download');
 
   anchor.setAttribute(
@@ -14,11 +14,11 @@ export function downloadResults(scores) {
 }
 
 /** The downloaded document: each player's rounds and total. */
-export function buildResults(scores, downloadedAt) {
+export function buildResults(players, downloadedAt) {
   return {
     game: { downloaded_at: downloadedAt },
-    scores: Object.entries(scores).map(([player, { color, rounds }]) => ({
-      player,
+    scores: players.map(({ name, color, rounds }) => ({
+      player: name,
       color,
       rounds,
       total: totalScore(rounds),

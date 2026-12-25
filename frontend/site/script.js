@@ -7,7 +7,7 @@ import {
   removePlayer,
   setScore,
 } from './scores/players.js';
-import { getScores, saveScores } from './storage/session.js';
+import { getGame, saveGame } from './storage/session.js';
 import { createAddPlayerForm } from './views/add-player-form.js';
 import { createScoreTable } from './views/score-table.js';
 
@@ -17,35 +17,38 @@ const graph = createGraph(document.getElementById('canvas'));
 
 const table = createScoreTable(document.querySelector('tbody'), {
   onScore: (name, round, score) =>
-    commit(setScore(getScores(), name, round, score)),
-  onRemove: (name) => commit(removePlayer(getScores(), name)),
+    commit(setScore(getPlayers(), name, round, score)),
+  onRemove: (name) => commit(removePlayer(getPlayers(), name)),
 });
 
 createAddPlayerForm({
-  getScores,
+  getPlayers,
   onAdd: (name, color) => {
-    const scores = addPlayer(getScores(), name, color);
-    commit(scores);
-    table.add(name, scores[name]);
+    const players = addPlayer(getPlayers(), name, color);
+    commit(players);
+    table.add(players.at(-1));
   },
 });
 
 document.getElementById('btn-new-game').addEventListener('click', () => {
-  commit(clearScores(getScores()));
+  commit(clearScores(getPlayers()));
   table.clear();
 });
 
 document
   .getElementById('btn-download-results')
-  .addEventListener('click', () => downloadResults(getScores()));
+  .addEventListener('click', () => downloadResults(getPlayers()));
 
-const savedScores = getScores();
-for (const [name, player] of Object.entries(savedScores)) {
-  table.add(name, player);
+for (const player of getPlayers()) {
+  table.add(player);
 }
-graph.show(savedScores);
+graph.show(getPlayers());
 
-function commit(scores) {
-  saveScores(scores);
-  graph.show(scores);
+function getPlayers() {
+  return getGame().players;
+}
+
+function commit(players) {
+  saveGame({ players });
+  graph.show(players);
 }

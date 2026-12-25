@@ -3,8 +3,9 @@ import { ROUNDS } from '../scores/rounds.js';
 /** One row of score boxes per player. */
 export function createScoreTable(body, { onScore, onRemove }) {
   return {
-    add(name, player) {
-      const row = createPlayerRow(name, player);
+    add(player) {
+      const { name } = player;
+      const row = createPlayerRow(player);
 
       for (const input of row.querySelectorAll('input.score-input')) {
         input.addEventListener('change', () => {
@@ -29,7 +30,7 @@ export function createScoreTable(body, { onScore, onRemove }) {
   };
 }
 
-function createPlayerRow(name, { color, rounds }) {
+function createPlayerRow({ name, color, rounds }) {
   const scoreCells = ROUNDS.map(
     (round) =>
       `<td><input class="input is-small score-input" type="number" data-round="${round}"></td>`,

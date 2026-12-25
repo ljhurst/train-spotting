@@ -24,29 +24,46 @@ Chart.register(
 /** A running-total line per player, redrawn from the players given to `show`. */
 export function createGraph(canvas) {
   const chart = new Chart(canvas.getContext('2d'), chartConfig());
+  let shown = [];
+  let highlighted = null;
 
   return {
     show(players) {
       const { datasets } = chart.data;
+      shown = players;
       // Reusing a player's dataset keeps a line hidden from the legend hidden.
       chart.data.datasets = players.map(({ name, color, rounds }) => {
         const dataset =
-          datasets.find(({ label }) => label === name) ??
-          createDataset(name, color);
+          datasets.find(({ label }) => label === name) ?? createDataset(name);
+        Object.assign(dataset, lineStyle(name, color));
         dataset.data = runningTotals(rounds);
         return dataset;
       });
       chart.update();
     },
+
+    /** Makes one player's line stand out; null treats every line alike. */
+    highlight(name) {
+      highlighted = name;
+      this.show(shown);
+    },
   };
+
+  function lineStyle(name, colorName) {
+    const color = trainColor(colorName);
+    const picked = shown.some((player) => player.name === highlighted);
+    const faded = picked && name !== highlighted;
+
+    return {
+      backgroundColor: faded ? `${color}33` : color,
+      borderColor: faded ? `${color}33` : color,
+      borderWidth: picked && !faded ? 6 : 3,
+    };
+  }
 }
 
-function createDataset(name, colorName) {
-  const color = trainColor(colorName);
-
+function createDataset(name) {
   return {
-    backgroundColor: color,
-    borderColor: color,
     fill: false,
     label: name,
     // Draw straight across a round without a score.

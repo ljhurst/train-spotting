@@ -73,21 +73,41 @@
 
     <div id="play-screen" hidden>
         <section class="section pt-0">
-            <div id="round-entry" class="box round-card">
-                <div class="round-nav">
-                    <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
-                    <div class="has-text-centered">
-                        <img id="round-tile" class="round-tile" src="/assets/double-12.jpg" alt="double 12">
-                        <p id="round-number" class="is-size-7 mt-1"></p>
-                    </div>
-                    <button id="btn-next-round" type="button" class="button is-medium" aria-label="Next round">&rsaquo;</button>
+            <div id="winner" hidden>
+                <div class="notification is-success has-text-centered round-card">
+                    <p id="winner-name" class="title is-4 mb-1"></p>
+                    <p id="winner-total"></p>
                 </div>
-                <div id="round-scores"></div>
+                <p id="blow-up" class="has-text-centered mb-4"></p>
+            </div>
+
+            <div id="round-slot">
+                <div id="round-entry" class="box round-card">
+                    <div class="round-nav">
+                        <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
+                        <div class="has-text-centered">
+                            <img id="round-tile" class="round-tile" src="/assets/double-12.jpg" alt="double 12">
+                            <p id="round-number" class="is-size-7 mt-1"></p>
+                        </div>
+                        <button id="btn-next-round" type="button" class="button is-medium" aria-label="Next round">&rsaquo;</button>
+                    </div>
+                    <div id="round-scores"></div>
+                </div>
+            </div>
+
+            <div id="standings-before">
+                <div id="standings" class="box round-card" hidden>
+                    <h2 class="title is-5 mb-2">Standings</h2>
+                    <p class="is-size-7 mb-2">Lowest wins. Tap a player to highlight their line.</p>
+                    <div id="standing-rows"></div>
+                </div>
             </div>
 
             <div id="canvas-container">
                 <canvas id="canvas"></canvas>
             </div>
+
+            <div id="standings-after" class="mt-5"></div>
 
             <div class="container mt-5">
                 <details id="all-rounds" class="box">
@@ -113,13 +133,25 @@
                         </div>
                     </div>
                 </details>
-                <div class="buttons is-centered">
-                    <button id="btn-download-results" type="button" class="button is-info">Download Results</button>
-                </div>
+                <details id="fix-score" class="box" hidden>
+                    <summary class="has-text-weight-bold">Fix a score</summary>
+                    <div id="fix-slot" class="mt-4"></div>
+                </details>
             </div>
         </section>
         <div id="round-bar" class="bottom-bar">
             <button id="btn-save-round" type="button" class="button is-link is-medium"></button>
+        </div>
+        <div id="final-bar" class="bottom-bar" hidden>
+            <div id="final-actions">
+                <button id="btn-download-results" type="button" class="button is-info is-medium">Download results</button>
+                <button id="btn-new-game" type="button" class="button is-danger is-outlined is-medium mt-2">New game</button>
+            </div>
+            <div id="new-game-confirm" hidden>
+                <p class="mb-2">Erase these scores? Players are kept.</p>
+                <button id="btn-erase-new" type="button" class="button is-danger is-medium">Erase and start new</button>
+                <button id="btn-keep-results" type="button" class="button is-medium mt-2">Keep these results</button>
+            </div>
         </div>
     </div>
 

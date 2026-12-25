@@ -280,6 +280,101 @@ describe('scoring a round', () => {
   });
 });
 
+describe('standings', () => {
+  beforeEach(() => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+  });
+
+  it('appear after the first round, lowest first', () => {
+    expect(document.getElementById('standings').hidden).toBe(true);
+
+    saveRound({ Ann: 9, Bob: 2 });
+    saveRound({ Ann: 1, Bob: 3 });
+
+    expect(standingRows()).toEqual([
+      ['1', 'Bob', '+3', '5'],
+      ['2', 'Ann', '+1', '10'],
+    ]);
+  });
+
+  it('highlight a tapped line until it is tapped again', () => {
+    saveRound({ Ann: 9, Bob: 2 });
+    const [ann, bob] = chart.data.datasets;
+
+    standingRow('Ann').click();
+
+    expect(ann.borderWidth).toBe(6);
+    expect(bob.borderWidth).toBe(3);
+    expect(bob.borderColor).not.toBe(ann.borderColor);
+    expect(standingRow('Ann').getAttribute('aria-pressed')).toBe('true');
+
+    standingRow('Ann').click();
+
+    expect(ann.borderWidth).toBe(3);
+    expect(bob.borderColor).toBe('#4169e1');
+    expect(standingRow('Ann').getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('a finished game', () => {
+  beforeEach(() => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+    for (let round = 0; round < 13; round++) {
+      saveRound({ Ann: 1, Bob: round === 3 ? 40 : 2 });
+    }
+  });
+
+  it('names the winner and the biggest blow-up, even after a reload', async () => {
+    await loadPage();
+
+    expect(text('winner-name')).toBe('Ann wins');
+    expect(text('winner-total')).toBe('13 points');
+    expect(text('blow-up')).toBe('Biggest blow-up: Bob, +40 on double 9');
+    expect(document.getElementById('game-options').hidden).toBe(true);
+  });
+
+  it('updates the winner when a score is fixed, and can tie', () => {
+    pickRound(0);
+
+    expect(document.getElementById('fix-score').open).toBe(true);
+
+    fix('Ann', 52);
+
+    expect(text('winner-name')).toBe('Ann and Bob tie');
+
+    fix('Ann', 60);
+
+    expect(text('winner-name')).toBe('Bob wins');
+  });
+
+  it('keeps the results when a new game is called off', () => {
+    document.getElementById('btn-new-game').click();
+    document.getElementById('btn-keep-results').click();
+
+    expect(document.getElementById('final-actions').hidden).toBe(false);
+    expect(text('winner-name')).toBe('Ann wins');
+  });
+
+  it('erases the scores and keeps the players for a new game', () => {
+    document.getElementById('btn-new-game').click();
+    document.getElementById('btn-erase-new').click();
+
+    expect(screen()).toBe('setup');
+    expect(chartLines()).toEqual({ Ann: [0], Bob: [0] });
+
+    play();
+
+    expect(roundNumber()).toBe('Round 1 of 13');
+    expect(document.getElementById('winner').hidden).toBe(true);
+    expect(document.getElementById('final-bar').hidden).toBe(true);
+    expect(document.getElementById('game-options').hidden).toBe(false);
+  });
+});
+
 describe('a game', () => {
   it('keeps the starting point after quitting', () => {
     addPlayer('Ann');
@@ -463,5 +558,21 @@ function screen() {
 function chartLines() {
   return Object.fromEntries(
     chart.data.datasets.map(({ label, data }) => [label, data]),
+  );
+}
+
+function text(id) {
+  return document.getElementById(id).textContent;
+}
+
+function standingRow(name) {
+  return [...document.querySelectorAll('#standing-rows button')].find(
+    (row) => row.dataset.name === name,
+  );
+}
+
+function standingRows() {
+  return [...document.querySelectorAll('#standing-rows button')].map((row) =>
+    [...row.querySelectorAll('span:not(.image)')].map((s) => s.textContent),
   );
 }

@@ -146,14 +146,16 @@
             <button id="btn-save-round" type="button" class="button is-link is-medium"></button>
         </div>
         <div id="final-bar" class="bottom-bar" hidden>
-            <div id="final-actions">
+            <div id="final-actions" class="buttons is-centered">
                 <button id="btn-download-results" type="button" class="button is-info is-medium">Download results</button>
-                <button id="btn-new-game" type="button" class="button is-danger is-outlined is-medium mt-2">New game</button>
+                <button id="btn-new-game" type="button" class="button is-success is-medium">Play again</button>
             </div>
             <div id="new-game-confirm" hidden>
                 <p class="mb-2">Erase these scores? Players are kept.</p>
-                <button id="btn-erase-new" type="button" class="button is-danger is-medium">Erase and start new</button>
-                <button id="btn-keep-results" type="button" class="button is-medium mt-2">Keep these results</button>
+                <div class="buttons is-centered">
+                    <button id="btn-erase-new" type="button" class="button is-danger is-medium">Erase and play again</button>
+                    <button id="btn-keep-results" type="button" class="button is-medium">Keep these results</button>
+                </div>
             </div>
         </div>
     </div>

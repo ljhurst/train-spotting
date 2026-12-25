@@ -1,10 +1,10 @@
-#canvas-container {
-  position: relative;
-  height: clamp(340px, 33vw, 600px);
-}
+/* What more than one component relies on. The rest sits beside its component. */
 
-#canvas {
-  display: block;
+/* Buttons: solid blue moves the game on, red erases, grey is everything else. */
+
+:root {
+  --score-width: 84px;
+  --row-radius: 8px;
 }
 
 /* The browser does not pass box sizing through a `details` to what is in it. */
@@ -12,183 +12,8 @@ details > * {
   box-sizing: border-box;
 }
 
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 64px));
-  gap: 14px;
-}
-
-.swatch {
-  position: relative;
-  cursor: pointer;
-}
-
-.swatch input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.swatch img {
-  display: block;
-  width: 100%;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.swatch input:checked + img {
-  box-shadow: 0 0 0 4px var(--bulma-link);
-}
-
-.swatch input:focus-visible + img {
-  outline: 2px solid var(--bulma-link);
-  outline-offset: 6px;
-}
-
-.swatch:has(input:checked)::after {
-  content: "\2713";
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--bulma-link);
-  color: #fff;
-  font-weight: 700;
-  line-height: 24px;
-  text-align: center;
-}
-
-.swatch:has(input:disabled) {
-  opacity: 0.2;
-}
-
-.player-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.player-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.embedded .box {
-  padding: 0;
-  box-shadow: none;
-}
-
-.bottom-bar {
-  position: sticky;
-  z-index: 10;
-  bottom: 0;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--bulma-border);
-  background: var(--bulma-scheme-main);
-  text-align: center;
-}
-
-.bottom-bar .button {
-  width: 100%;
-  max-width: 400px;
-}
-
-.round-card {
-  max-width: 430px;
-  margin-left: auto;
-  margin-right: auto;
-  scroll-margin-top: 12px;
-}
-
-.round-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.round-tile {
-  display: block;
-  width: 110px;
-  margin: auto;
-  border-radius: 6px;
-}
-
-.round-row {
-  padding: 5px 0;
-}
-
-.input.round-score {
-  width: 84px;
-  height: 46px;
-  font-size: 1.25rem;
-  text-align: center;
-}
-
-#round-sheet th:first-child {
-  position: sticky;
-  left: 0;
-  background: var(--bulma-scheme-main);
-}
-
-.standing-row {
-  width: 100%;
-  padding: 6px;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.standing-row[aria-pressed="true"] {
-  border-color: var(--bulma-link);
-}
-
-.standing-rank {
-  width: 1.5em;
-  text-align: center;
-}
-
-.standing-total {
-  min-width: 2.5em;
-  text-align: right;
-}
-
-.bottom-bar .confirm-buttons .button {
-  width: auto;
-}
-
-/* The tint reaches past the row without moving what is in it. */
-.player-row.is-confirming {
-  margin: 0 -8px;
-  padding-inline: 8px;
-  border-radius: 8px;
-  background: var(--bulma-danger-soft);
-}
-
-/* Stacked, Cancel goes to the bottom, under the thumb that asked. */
-@media (max-width: 768px) {
-  .confirm-buttons {
-    flex-direction: column-reverse;
-  }
-
-  .confirm-buttons .button,
-  .bottom-bar .confirm-buttons .button {
-    width: 100%;
-  }
-}
-
-button.player-name {
+/* A button that looks like its content. Any class of its own wins over this. */
+:where(.is-plain) {
   padding: 0;
   border: 0;
   background: none;
@@ -198,68 +23,23 @@ button.player-name {
   cursor: pointer;
 }
 
-button.player-name[aria-pressed="true"] {
-  text-decoration: underline;
+/* A card that reads as one narrow column however wide the screen is. */
+.round-card {
+  max-width: 430px;
+  margin-left: auto;
+  margin-right: auto;
+  scroll-margin-top: 12px;
 }
 
-.round-row .standing-last,
-.round-row .standing-total {
-  min-width: 2.5em;
-  text-align: right;
-}
-
-.round-score-heading {
-  width: 84px;
-  text-align: center;
+/* A card shown inside another one. */
+.embedded .box {
+  padding: 0;
+  box-shadow: none;
 }
 
 /* Bulma's desktop width, matching its side-by-side columns. */
 @media (min-width: 1024px) {
   .is-playing .section > .container {
     max-width: 1280px;
-  }
-
-  #score-column {
-    flex: none;
-    width: calc(480px + 1.5rem);
-  }
-
-  #score-column .box {
-    max-width: none;
-  }
-
-  /* Whichever card is in the left column ends level with the graph. */
-  #score-column > *,
-  #score-column > .block > .box,
-  #graph-column > .box {
-    height: 100%;
-  }
-
-  #graph-column > .box {
-    display: flex;
-    flex-direction: column;
-  }
-
-  #canvas-container {
-    flex: 1;
-    height: auto;
-    min-height: 420px;
-  }
-
-  #canvas-container canvas {
-    position: absolute;
-    inset: 0;
-  }
-
-  .round-row {
-    padding: 3px 0;
-  }
-
-  .round-tile {
-    width: 90px;
-  }
-
-  .input.round-score {
-    height: 38px;
   }
 }

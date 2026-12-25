@@ -1,3 +1,4 @@
+import './columns.css';
 import { html, nothing } from 'lit-html';
 import { wideScreen } from '../breakpoint.js';
 import { graphCard } from '../components/graph-card.js';

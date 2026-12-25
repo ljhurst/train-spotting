@@ -1,0 +1,7 @@
+/* The tint reaches past the row without moving what is in it. */
+.player-row.is-confirming {
+  margin: 0 -8px;
+  padding-inline: 8px;
+  border-radius: var(--row-radius);
+  background: var(--bulma-danger-soft);
+}

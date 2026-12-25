@@ -1,3 +1,4 @@
+import './standings.css';
 import { html, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { savedRounds } from '../../game/rounds.js';
@@ -42,7 +43,7 @@ export function createStandings({ onPick, redraw }) {
   }
 
   function row({ rank, name, color, last, total }) {
-    return html`<button type="button" class="standing-row player-line" data-name=${name} aria-pressed=${String(name === picked)} @click=${() => toggle(name)}>${playerLine(
+    return html`<button type="button" class="standing-row player-line is-plain" data-name=${name} aria-pressed=${String(name === picked)} @click=${() => toggle(name)}>${playerLine(
       {
         color,
         leading: html`<span class="standing-rank">${rank}</span>`,

@@ -1,3 +1,4 @@
+import './add-player-form.css';
 import { html } from 'lit-html';
 import { getPlayerNameError } from '../../game/players.js';
 import { TRAINS, trainImage } from '../../trains.js';
@@ -53,6 +54,7 @@ export function createAddPlayerForm({ getPlayers, onAdd }) {
 
     form.reset();
     onAdd(name, chosen.value);
+    nameInput.focus();
   }
 }
 

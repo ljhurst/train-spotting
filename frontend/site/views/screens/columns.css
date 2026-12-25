@@ -1,0 +1,17 @@
+@media (min-width: 1024px) {
+  #score-column {
+    flex: none;
+    width: calc(480px + 1.5rem);
+  }
+
+  #score-column .box {
+    max-width: none;
+  }
+
+  /* Whichever card is in the left column ends level with the graph. */
+  #score-column > *,
+  #score-column > .block > .box,
+  #graph-column > .box {
+    height: 100%;
+  }
+}

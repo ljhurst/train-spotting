@@ -1,0 +1,45 @@
+.round-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.round-tile {
+  display: block;
+  width: 110px;
+  margin: auto;
+  border-radius: 6px;
+}
+
+.round-row {
+  padding: 5px 0;
+}
+
+.input.round-score {
+  width: var(--score-width);
+  height: 46px;
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+.round-score-heading {
+  width: var(--score-width);
+  padding-right: 15px;
+  text-align: right;
+}
+
+@media (min-width: 1024px) {
+  .round-row {
+    padding: 3px 0;
+  }
+
+  .round-tile {
+    width: 90px;
+  }
+
+  .input.round-score {
+    height: 38px;
+  }
+}

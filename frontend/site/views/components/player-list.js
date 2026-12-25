@@ -1,3 +1,4 @@
+import './player-list.css';
 import { html, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { hasScores } from '../../game/players.js';

@@ -1,3 +1,4 @@
+import './graph-card.css';
 import { html } from 'lit-html';
 
 export function graphCard(graph) {

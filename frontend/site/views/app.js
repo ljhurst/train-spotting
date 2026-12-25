@@ -1,3 +1,4 @@
+import './screens/bottom-bar.css';
 import { html } from 'lit-html';
 import { phase } from '../game/game.js';
 import { finishedScreen } from './screens/finished.js';

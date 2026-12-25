@@ -50,6 +50,12 @@ describe('adding a player', () => {
     expect(nameInput().validationMessage).toBe('Enter a player name');
   });
 
+  it('returns to the name box for the next player', () => {
+    addPlayer('Ann');
+
+    expect(document.activeElement).toBe(nameInput());
+  });
+
   it('rejects a name already in the game', () => {
     addPlayer('Ann');
     addPlayer('Ann', 'blue');

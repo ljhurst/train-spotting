@@ -54,6 +54,7 @@ export function createAddPlayerForm({ getPlayers, onAdd }) {
 
     form.reset();
     onAdd(name, chosen.value);
+    nameInput.focus();
   }
 }
 

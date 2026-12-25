@@ -168,11 +168,12 @@ details > * {
   width: auto;
 }
 
-/* A label naming a player may be long. */
-.confirm-buttons .button {
-  height: auto;
-  white-space: normal;
-  overflow-wrap: anywhere;
+/* The tint reaches past the row without moving what is in it. */
+.player-row.is-confirming {
+  margin: 0 -8px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  background: var(--bulma-danger-soft);
 }
 
 /* Stacked, Cancel goes to the bottom, under the thumb that asked. */

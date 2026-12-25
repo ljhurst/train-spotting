@@ -1,14 +1,20 @@
-import { html } from 'lit-html';
+import { html, nothing } from 'lit-html';
 
 /**
  * A row of buttons answering "are you sure?", with Cancel always first.
- * `onChoose` gets the value of the one pressed, 'cancel' included.
+ * `onChoose` gets the value of the one pressed, 'cancel' included. `layout` is
+ * the classes that place the row, by default centered and stacked on a phone.
  */
-export function confirmButtons({ choices, onChoose, size = '' }) {
+export function confirmButtons({
+  choices,
+  onChoose,
+  size = '',
+  layout = 'is-centered confirm-buttons',
+}) {
   const all = [{ value: 'cancel', label: 'Cancel' }, ...choices];
 
-  return html`<div class="buttons is-centered confirm-buttons">${all.map(
-    ({ value, label, style = '' }) =>
-      html`<button type="button" class="button ${style} ${size}" data-choice=${value} @click=${() => onChoose(value)}>${label}</button>`,
+  return html`<div class="buttons ${layout}">${all.map(
+    ({ value, label, description = nothing, style = '' }) =>
+      html`<button type="button" class="button ${style} ${size}" data-choice=${value} aria-label=${description} @click=${() => onChoose(value)}>${label}</button>`,
   )}</div>`;
 }

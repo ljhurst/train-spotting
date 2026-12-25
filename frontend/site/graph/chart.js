@@ -8,7 +8,7 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js';
-import { ROUNDS, runningTotals } from '../scores/rounds.js';
+import { ROUNDS, runningTotals } from '../game/rounds.js';
 import { trainColor } from '../trains.js';
 
 Chart.register(

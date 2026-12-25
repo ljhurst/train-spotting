@@ -6,7 +6,7 @@ import {
   removePlayer,
   saveRound,
   setScore,
-} from '../../site/scores/players.js';
+} from '../../site/game/players.js';
 
 const ann = { name: 'Ann', color: 'red', rounds: { 12: 5 } };
 const players = Object.freeze([ann]);

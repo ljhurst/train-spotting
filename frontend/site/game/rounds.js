@@ -29,6 +29,11 @@ export function isFinished(players) {
   return savedRounds(players) === ROUNDS.length;
 }
 
+/** Whether the round at `index` is one of those already saved. */
+export function isRoundSaved(players, index) {
+  return index < savedRounds(players);
+}
+
 /** How many rounds, from the first, have a score for every player. */
 export function savedRounds(players) {
   if (players.length === 0) {

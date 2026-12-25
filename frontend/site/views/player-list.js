@@ -1,4 +1,4 @@
-import { hasScores } from '../scores/players.js';
+import { hasScores } from '../game/players.js';
 import { trainImage } from '../trains.js';
 
 /**

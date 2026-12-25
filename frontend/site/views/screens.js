@@ -1,4 +1,4 @@
-import { isFinished } from '../scores/rounds.js';
+import { canStart, phase } from '../game/game.js';
 import { wideScreen } from './breakpoint.js';
 
 /**
@@ -6,7 +6,8 @@ import { wideScreen } from './breakpoint.js';
  * wherever each screen wants them.
  */
 export function showScreen(game) {
-  const finished = game.started && isFinished(game.players);
+  const current = phase(game);
+  const finished = current === 'finished';
 
   move('players-panel', game.started ? 'options-slot' : 'setup-slot');
   move('round-entry', finished ? 'fix-slot' : 'round-slot');
@@ -21,9 +22,9 @@ export function showScreen(game) {
     .classList.toggle('is-finished', finished);
   document.body.classList.toggle('is-playing', game.started);
 
-  document.getElementById('setup-screen').hidden = game.started;
-  document.getElementById('play-screen').hidden = !game.started;
-  document.getElementById('btn-play').disabled = game.players.length < 2;
+  document.getElementById('setup-screen').hidden = current !== 'setup';
+  document.getElementById('play-screen').hidden = current === 'setup';
+  document.getElementById('btn-play').disabled = !canStart(game);
 
   document.getElementById('winner').hidden = !finished;
   document.getElementById('final-bar').hidden = !finished;

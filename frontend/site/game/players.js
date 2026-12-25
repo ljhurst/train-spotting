@@ -59,6 +59,7 @@ function hasPlayer(players, name) {
   return players.some((player) => player.name === name);
 }
 
+/** Whether the player has a score in any round. */
 export function hasScores({ rounds }) {
   return Object.values(rounds).some(Number.isFinite);
 }

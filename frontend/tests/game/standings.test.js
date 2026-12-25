@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { biggestBlowUp, standings } from '../../site/scores/standings.js';
+import { biggestBlowUp, standings } from '../../site/game/standings.js';
 
 const player = (name, rounds) => ({ name, color: 'red', rounds });
 

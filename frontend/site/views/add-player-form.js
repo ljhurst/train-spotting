@@ -1,4 +1,4 @@
-import { getPlayerNameError } from '../scores/players.js';
+import { getPlayerNameError } from '../game/players.js';
 import { TRAINS, trainImage } from '../trains.js';
 
 /**

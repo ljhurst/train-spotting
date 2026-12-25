@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadPage } from './load-page.js';
+import { chart, loadPage } from './load-page.js';
 
 beforeEach(async () => {
   sessionStorage.clear();
@@ -92,6 +92,43 @@ describe('a game', () => {
     expect(chartLines()).toEqual({ Ann: [0, 5, 8], Bob: [0] });
   });
 
+  it('restores a cleared score as an empty box', async () => {
+    addPlayer('Ann');
+    enterScore('Ann', 12, 5);
+    enterScore('Ann', 12, '');
+
+    await loadPage();
+
+    expect(scoreInput('Ann', 12).value).toBe('');
+    expect(chartLines()).toEqual({ Ann: [0, 0] });
+  });
+
+  it('tabs through every player before the next round', () => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    addPlayer('Cat', 'green');
+    removePlayer('Cat');
+
+    const order = [
+      scoreInput('Ann', 12),
+      scoreInput('Bob', 12),
+      scoreInput('Ann', 11),
+      scoreInput('Bob', 11),
+    ].map((input) => input.tabIndex);
+
+    expect(order).toEqual([10, 11, 12, 13]);
+  });
+
+  it('keeps each line its own chart dataset as scores change', () => {
+    addPlayer('Ann');
+    const [line] = chart.data.datasets;
+
+    enterScore('Ann', 12, 5);
+    addPlayer('Bob', 'blue');
+
+    expect(chart.data.datasets[0]).toBe(line);
+  });
+
   it('forgets a removed player', async () => {
     addPlayer('Ann');
     addPlayer('Bob', 'blue');
@@ -169,6 +206,6 @@ function removePlayer(name) {
 
 function chartLines() {
   return Object.fromEntries(
-    window.myLine.data.datasets.map(({ label, data }) => [label, data]),
+    chart.data.datasets.map(({ label, data }) => [label, data]),
   );
 }

@@ -7,9 +7,13 @@ const html = readFileSync(
   'utf8',
 );
 
+/** The chart the most recently loaded page drew. */
+export let chart;
+
 class ChartStub {
   constructor(_ctx, config) {
     this.data = config.data;
+    chart = this;
   }
 
   update() {}
@@ -24,9 +28,7 @@ export async function loadPage() {
 
   vi.stubGlobal('Chart', ChartStub);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
-  vi.spyOn(console, 'log').mockImplementation(() => {});
 
   vi.resetModules();
   await import('../../site/script.js');
-  window.onload();
 }

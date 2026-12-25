@@ -1,4 +1,4 @@
-import { isFinished } from '../game/rounds.js';
+import { phase } from '../game/game.js';
 import { biggestBlowUp, standings } from '../game/standings.js';
 import { createClearChoices } from './clear-choices.js';
 
@@ -21,10 +21,11 @@ export function createFinalResults({ onDownload, onNewGame }) {
   });
 
   return {
-    show(players) {
-      if (!isFinished(players)) {
+    show(game) {
+      if (phase(game) !== 'finished') {
         return;
       }
+      const { players } = game;
 
       const winners = standings(players).filter(({ rank }) => rank === 1);
       const verb = winners.length === 1 ? 'wins' : 'tie';

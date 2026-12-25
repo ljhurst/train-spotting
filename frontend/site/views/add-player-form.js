@@ -1,3 +1,4 @@
+import { html, render } from 'lit-html';
 import { getPlayerNameError } from '../game/players.js';
 import { TRAINS, trainImage } from '../trains.js';
 
@@ -11,7 +12,7 @@ export function createAddPlayerForm({ getPlayers, onAdd }) {
   const picker = document.getElementById('train-picker');
   const addButton = document.getElementById('btn-add-player');
 
-  picker.innerHTML = TRAINS.map(({ id }) => createSwatch(id)).join('');
+  drawSwatches([]);
   const radios = [...picker.querySelectorAll('input')];
 
   nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
@@ -45,21 +46,27 @@ export function createAddPlayerForm({ getPlayers, onAdd }) {
   });
 
   return {
-    show(players) {
+    show({ players }) {
+      drawSwatches(players.map(({ color }) => color));
       for (const radio of radios) {
-        radio.disabled = players.some(({ color }) => color === radio.value);
         radio.checked &&= !radio.disabled;
       }
       addButton.disabled = radios.every((radio) => radio.disabled);
     },
   };
+
+  function drawSwatches(taken) {
+    render(
+      TRAINS.map(({ id }) => swatch(id, taken.includes(id))),
+      picker,
+    );
+  }
 }
 
-function createSwatch(id) {
-  return `
+function swatch(id, taken) {
+  return html`
     <label class="swatch">
-      <input type="radio" name="train" value="${id}" aria-label="${id} train">
-      <img src="${trainImage(id)}" alt="">
-    </label>
-  `;
+      <input type="radio" name="train" value=${id} aria-label="${id} train" ?disabled=${taken}>
+      <img src=${trainImage(id)} alt="">
+    </label>`;
 }

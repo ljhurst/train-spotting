@@ -1,12 +1,10 @@
-import {
-  isFinished,
-  isRoundSaved,
-  ROUNDS,
-  savedRounds,
-} from '../game/rounds.js';
+import { render } from 'lit-html';
+import { repeat } from 'lit-html/directives/repeat.js';
+import { phase } from '../game/game.js';
+import { isRoundSaved, ROUNDS, savedRounds } from '../game/rounds.js';
 import { standings } from '../game/standings.js';
 import { wideScreen } from './breakpoint.js';
-import { createHeadings, createRow } from './scorecard-row.js';
+import { scorecardHeadings, scorecardRow } from './scorecard-row.js';
 
 /**
  * One round's score boxes and the button that saves them. `onSave` gets a whole
@@ -21,10 +19,13 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
   const bar = document.getElementById('round-bar');
   const save = document.getElementById('btn-save-round');
 
-  let players = [];
+  let game = { started: false, players: [] };
+  let players = game.players;
   // Which round is being looked at, or null to follow the one being played.
   let viewing = null;
-  let shown = '';
+  // The names in the order their rows are shown, and what that order was for.
+  let order = [];
+  let orderedFor = '';
   let picked = null;
   // Numbers typed for the round being played, by name, until it is saved.
   const draft = new Map();
@@ -44,13 +45,7 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
     viewing = null;
     draft.clear();
     onSave(entered);
-  });
-
-  scores.addEventListener('click', ({ target }) => {
-    const name = target.closest('button')?.dataset.pick;
-    if (name !== undefined) {
-      onPickName(name);
-    }
+    moveOn();
   });
 
   scores.addEventListener('input', ({ target }) => {
@@ -66,13 +61,12 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
       return;
     }
 
-    const round = ROUNDS[index()];
-    const { name } = target.dataset;
+    // An emptied box is drawn again with the score it had.
     if (target.value === '') {
-      target.value = players.find((p) => p.name === name).rounds[round];
+      drawRows();
       return;
     }
-    onEdit(name, round, Number(target.value));
+    onEdit(target.dataset.name, ROUNDS[index()], Number(target.value));
   });
 
   scores.addEventListener('keydown', (event) => {
@@ -91,37 +85,34 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
   });
 
   return {
-    show(nextPlayers) {
-      players = nextPlayers;
+    show(nextGame) {
+      game = nextGame;
+      players = game.players;
       for (const name of draft.keys()) {
         if (!players.some((player) => player.name === name)) {
           draft.delete(name);
         }
       }
-      render();
+      draw();
     },
 
     goTo,
 
     markPicked(name) {
       picked = name;
-      showPicked();
-    },
-
-    focusFirst() {
-      inputs()[0]?.focus();
+      drawRows();
     },
 
     reset() {
       viewing = null;
-      shown = '';
+      orderedFor = '';
       draft.clear();
     },
   };
 
   function goTo(round) {
     viewing = round;
-    render();
+    draw();
   }
 
   function index() {
@@ -132,7 +123,7 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
     return [...scores.querySelectorAll('input')];
   }
 
-  function render() {
+  function draw() {
     const saved = savedRounds(players);
     if (viewing >= saved) {
       viewing = null;
@@ -148,84 +139,87 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
     previous.disabled = round === 0;
     next.disabled = round >= saved || round === ROUNDS.length - 1;
 
-    renderRows(round, saved);
-    if (isMerged()) {
-      showStandings(saved);
-    }
+    drawRows();
     updateBar();
   }
 
-  function isMerged() {
-    return wideScreen.matches && !isFinished(players);
-  }
+  function drawRows() {
+    const saved = savedRounds(players);
+    const round = index();
+    // Once finished, the standings have a card of their own.
+    const merged = wideScreen.matches && phase(game) !== 'finished';
+    reorder(round, saved, merged);
 
-  // Rebuilding the rows drops focus, so only do it when they would differ.
-  function renderRows(round, saved) {
-    const key = JSON.stringify([
-      round,
-      round < saved,
-      isMerged(),
-      saved > 0,
-      players.map(({ name, color }) => [name, color]),
-    ]);
-    if (key === shown) {
-      return;
-    }
-
-    shown = key;
-
-    const merged = isMerged();
-    const rows = ordered(merged).map((player, position) => {
-      const row = createRow(player, position, merged);
-      const input = row.querySelector('input');
-      const typed = round < saved ? undefined : draft.get(player.name);
-      input.value = typed ?? player.rounds[ROUNDS[round]] ?? '';
-      return row;
-    });
-    if (merged && saved > 0) {
-      rows.unshift(createHeadings());
-    }
-    scores.replaceChildren(...rows);
-  }
-
-  // Sorted only when the rows are rebuilt, so none move under a typing hand.
-  function ordered(merged) {
-    if (!merged) {
-      return players;
-    }
-
-    return standings(players).map(({ name }) =>
+    const ranked = new Map(standings(players).map((row) => [row.name, row]));
+    const rows = order.map((name) =>
       players.find((player) => player.name === name),
+    );
+
+    render(
+      [
+        merged && saved > 0 ? scorecardHeadings() : '',
+        repeat(
+          rows,
+          ({ name }) => name,
+          (player, position) =>
+            scorecardRow({
+              player,
+              position,
+              score: boxValue(player, round, saved),
+              standing: merged
+                ? standingText(ranked.get(player.name), saved)
+                : undefined,
+              picked,
+              onPickName,
+            }),
+        ),
+      ],
+      scores,
     );
   }
 
-  function showStandings(saved) {
-    for (const { name, rank, last, total } of standings(players)) {
-      const row = inputs()
-        .find((input) => input.dataset.name === name)
-        .closest('.round-row');
-      const texts = saved > 0 ? [rank, `+${last}`, total] : ['', '', ''];
-      const cells = ['.standing-rank', '.standing-last', '.standing-total'];
-      for (const [i, cell] of cells.entries()) {
-        row.querySelector(cell).textContent = texts[i];
-      }
+  // Sorted only when the round or the players change, so no row moves under a
+  // typing hand.
+  function reorder(round, saved, merged) {
+    const key = JSON.stringify([
+      round,
+      round < saved,
+      merged,
+      saved > 0,
+      players.map(({ name }) => name),
+    ]);
+    if (key === orderedFor) {
+      return;
     }
-    showPicked();
+
+    orderedFor = key;
+    order = (merged ? standings(players) : players).map(({ name }) => name);
   }
 
-  function showPicked() {
-    for (const button of scores.querySelectorAll('button[data-pick]')) {
-      button.setAttribute(
-        'aria-pressed',
-        String(button.dataset.pick === picked),
-      );
+  function boxValue({ name, rounds }, round, saved) {
+    const typed = round < saved ? undefined : draft.get(name);
+
+    return String(typed ?? rounds[ROUNDS[round]] ?? '');
+  }
+
+  // Shows the leaders after a save, or readies the next round where they are
+  // already in view.
+  function moveOn() {
+    if (phase(game) === 'finished') {
+      window.scrollTo(0, 0);
+    } else if (wideScreen.matches) {
+      inputs()[0]?.focus();
+    } else {
+      document
+        .getElementById('standings')
+        .scrollIntoView({ behavior: 'smooth' });
     }
   }
 
   function updateBar() {
     const saved = savedRounds(players);
     const round = index();
-    const finished = isFinished(players);
+    const finished = phase(game) === 'finished';
 
     bar.hidden = finished;
     if (finished) {
@@ -242,4 +236,10 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
       round === ROUNDS.length - 1 ? 'Finish game' : `Save round ${round + 1}`;
     save.disabled = inputs().some((input) => input.value === '');
   }
+}
+
+function standingText({ rank, last, total }, saved) {
+  return saved > 0
+    ? { rank, last: `+${last}`, total }
+    : { rank: '', last: '', total: '' };
 }

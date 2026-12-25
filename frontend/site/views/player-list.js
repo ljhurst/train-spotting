@@ -1,5 +1,7 @@
+import { html, render } from 'lit-html';
+import { repeat } from 'lit-html/directives/repeat.js';
 import { hasScores } from '../game/players.js';
-import { trainImage } from '../trains.js';
+import { playerLine } from './player-line.js';
 
 /**
  * Who is in the game. `onRemove` gets a name, after a confirmation if that
@@ -11,81 +13,59 @@ export function createPlayerList({ onRemove }) {
   let players = [];
   let confirming = null;
 
-  list.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) {
-      return;
-    }
-
-    const { action, name } = button.dataset;
-    const player = players.find((candidate) => candidate.name === name);
-    if (action === 'remove' && hasScores(player)) {
-      confirming = name;
-      render();
-    } else if (action === 'keep') {
-      confirming = null;
-      render();
-    } else {
-      confirming = null;
-      onRemove(name);
-    }
-  });
-
   return {
-    show(next) {
-      players = next;
-      render();
+    show(game) {
+      players = game.players;
+      draw();
     },
 
     reset() {
       confirming = null;
-      render();
+      draw();
     },
   };
 
-  function render() {
+  function draw() {
     count.textContent = `Players (${players.length})`;
-    list.replaceChildren(
-      ...players.map((player) =>
-        player.name === confirming
-          ? createConfirmation(player)
-          : createRow(player),
+    render(
+      repeat(
+        players,
+        ({ name }) => name,
+        (player) =>
+          player.name === confirming ? confirmation(player) : row(player),
       ),
+      list,
     );
   }
-}
 
-function createRow({ name, color }) {
-  const row = document.createElement('div');
-  row.className = 'player-row py-2';
-  row.innerHTML = `
-    <figure class="image is-32x32"><img class="is-rounded" src="${trainImage(color)}" alt="${color} train"></figure>
-    <span class="player-row-name has-text-weight-semibold"></span>
-    <button type="button" class="button is-danger is-outlined" data-action="remove">&times;</button>
-  `;
-  row.querySelector('.player-row-name').textContent = name;
-
-  const button = row.querySelector('button');
-  button.dataset.name = name;
-  button.setAttribute('aria-label', `Remove ${name}`);
-
-  return row;
-}
-
-function createConfirmation({ name }) {
-  const box = document.createElement('div');
-  box.className = 'notification is-danger is-light mb-2';
-  box.innerHTML = `
-    <p class="mb-3"></p>
-    <div class="buttons">
-      <button type="button" class="button" data-action="keep">Keep</button>
-      <button type="button" class="button is-danger" data-action="confirm">Remove</button>
-    </div>
-  `;
-  box.querySelector('p').textContent = `Remove ${name} and their scores?`;
-  for (const button of box.querySelectorAll('button')) {
-    button.dataset.name = name;
+  function ask(name) {
+    confirming = name;
+    draw();
   }
 
-  return box;
+  function remove(name) {
+    confirming = null;
+    onRemove(name);
+  }
+
+  function row(player) {
+    const { name, color } = player;
+    const onClick = () => (hasScores(player) ? ask(name) : remove(name));
+
+    return html`<div class="player-row player-line py-2">${playerLine({
+      color,
+      name: html`<span class="player-name has-text-weight-semibold">${name}</span>`,
+      trailing: html`<button type="button" class="button is-danger is-outlined" data-action="remove" data-name=${name} aria-label="Remove ${name}" @click=${onClick}>&times;</button>`,
+    })}</div>`;
+  }
+
+  function confirmation({ name }) {
+    return html`<div class="notification is-danger is-light mb-2">
+      <p class="mb-3">Remove ${name} and their scores?</p>
+      <div class="buttons">
+        <button type="button" class="button" data-action="keep" data-name=${name} @click=${() => ask(null)}>Keep</button>
+        <button type="button" class="button is-danger" data-action="confirm" data-name=${name} @click=${() => remove(name)}>Remove</button>
+      </div>
+    </div>`;
+  }
 }

@@ -190,3 +190,19 @@
   min-width: 2.5em;
   text-align: right;
 }
+
+.bottom-bar .confirm-buttons .button {
+  width: auto;
+}
+
+/* Stacked, Cancel goes to the bottom, under the thumb that asked. */
+@media (max-width: 768px) {
+  .confirm-buttons {
+    flex-direction: column-reverse;
+  }
+
+  .confirm-buttons .button,
+  .bottom-bar .confirm-buttons .button {
+    width: 100%;
+  }
+}

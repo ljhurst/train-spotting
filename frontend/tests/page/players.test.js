@@ -140,20 +140,50 @@ describe('quitting', () => {
     document.getElementById('btn-quit').click();
   });
 
-  it('changes nothing on Keep playing', () => {
-    document.getElementById('btn-keep-playing').click();
+  it('changes nothing on Cancel', () => {
+    choose('quit-confirm', 'cancel');
 
     expect(screen()).toBe('play');
     expect(scoreInput('Ann').value).toBe('9');
   });
 
   it('erases scores, keeps players and returns to setup', () => {
-    document.getElementById('btn-erase').click();
+    choose('quit-confirm', 'scores');
 
     expect(screen()).toBe('setup');
     expect(playerNames()).toEqual(['Ann', 'Bob']);
     expect(chartLines()).toEqual({ Ann: [0], Bob: [0] });
     expect(scoreInput('Ann').value).toBe('');
+  });
+});
+
+describe('clearing everything', () => {
+  beforeEach(() => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+  });
+
+  it('removes the players when quitting, even after a reload', async () => {
+    saveRound({ Ann: 5, Bob: 2 });
+    document.getElementById('btn-quit').click();
+    choose('quit-confirm', 'everything');
+    await loadPage();
+
+    expect(screen()).toBe('setup');
+    expect(playerNames()).toEqual([]);
+    expect(chartLines()).toEqual({});
+  });
+
+  it('removes the players from a finished game', () => {
+    for (let round = 0; round < 13; round++) {
+      saveRound({ Ann: 1, Bob: 2 });
+    }
+    document.getElementById('btn-new-game').click();
+    choose('new-game-confirm', 'everything');
+
+    expect(screen()).toBe('setup');
+    expect(playerNames()).toEqual([]);
   });
 });
 
@@ -353,7 +383,7 @@ describe('a finished game', () => {
 
   it('keeps the results when a new game is called off', () => {
     document.getElementById('btn-new-game').click();
-    document.getElementById('btn-keep-results').click();
+    choose('new-game-confirm', 'cancel');
 
     expect(document.getElementById('final-actions').hidden).toBe(false);
     expect(text('winner-name')).toBe('Ann wins');
@@ -361,7 +391,7 @@ describe('a finished game', () => {
 
   it('erases the scores and keeps the players for a new game', () => {
     document.getElementById('btn-new-game').click();
-    document.getElementById('btn-erase-new').click();
+    choose('new-game-confirm', 'scores');
 
     expect(screen()).toBe('setup');
     expect(chartLines()).toEqual({ Ann: [0], Bob: [0] });
@@ -548,7 +578,11 @@ function play() {
 
 function quitGame() {
   document.getElementById('btn-quit').click();
-  document.getElementById('btn-erase').click();
+  choose('quit-confirm', 'scores');
+}
+
+function choose(confirmation, choice) {
+  document.querySelector(`#${confirmation} [data-clear="${choice}"]`).click();
 }
 
 function screen() {

@@ -75,12 +75,13 @@ function getPlayers() {
   return getGame().players;
 }
 
-function startOver() {
+function startOver({ keepPlayers }) {
   entry.reset();
   list.reset();
   ranking.reset();
   results.reset();
-  commit({ started: false, players: clearScores(getPlayers()) });
+  const players = keepPlayers ? clearScores(getPlayers()) : [];
+  commit({ started: false, players });
   window.scrollTo(0, 0);
 }
 

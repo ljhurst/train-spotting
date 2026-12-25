@@ -128,12 +128,10 @@
                     <div id="quit-link" class="has-text-centered">
                         <button id="btn-quit" type="button" class="button is-ghost has-text-danger">Quit this game</button>
                     </div>
-                    <div id="quit-confirm" class="notification is-danger is-light" hidden>
-                        <p class="mb-3">Quit and erase the scores? Players are kept.</p>
-                        <div class="buttons">
-                            <button id="btn-keep-playing" type="button" class="button">Keep playing</button>
-                            <button id="btn-erase" type="button" class="button is-danger">Erase scores</button>
-                        </div>
+                    <div id="quit-confirm" class="buttons is-centered confirm-buttons" hidden>
+                        <button type="button" class="button" data-clear="cancel">Cancel</button>
+                        <button type="button" class="button is-danger is-outlined" data-clear="everything">Clear everything</button>
+                        <button type="button" class="button is-danger" data-clear="scores">Clear scores</button>
                     </div>
                 </details>
                 <details id="fix-score" class="box" hidden>
@@ -148,14 +146,12 @@
         <div id="final-bar" class="bottom-bar" hidden>
             <div id="final-actions" class="buttons is-centered">
                 <button id="btn-download-results" type="button" class="button is-info is-medium">Download results</button>
-                <button id="btn-new-game" type="button" class="button is-success is-medium">Play again</button>
+                <button id="btn-new-game" type="button" class="button is-link is-medium">Play again</button>
             </div>
-            <div id="new-game-confirm" hidden>
-                <p class="mb-2">Erase these scores? Players are kept.</p>
-                <div class="buttons is-centered">
-                    <button id="btn-erase-new" type="button" class="button is-danger is-medium">Erase and play again</button>
-                    <button id="btn-keep-results" type="button" class="button is-medium">Keep these results</button>
-                </div>
+            <div id="new-game-confirm" class="buttons is-centered confirm-buttons" hidden>
+                <button type="button" class="button is-medium" data-clear="cancel">Cancel</button>
+                <button type="button" class="button is-danger is-outlined is-medium" data-clear="everything">Clear everything</button>
+                <button type="button" class="button is-link is-medium" data-clear="scores">Clear scores and play again</button>
             </div>
         </div>
     </div>

@@ -8,10 +8,15 @@ export async function freshPage() {
   await loadPage();
 }
 
+// The colors tests name come first, then every other train.
+const colors = [
+  ...new Set(['red', 'blue', 'green', ...TRAINS.map(({ id }) => id)]),
+];
+
 /** Adds the players, each with their own train, and presses Let's play. */
 export function startGame(...names) {
   for (const [index, name] of names.entries()) {
-    addPlayer(name, TRAINS[index].id);
+    addPlayer(name, colors[index]);
   }
   play();
 }

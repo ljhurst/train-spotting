@@ -7,9 +7,15 @@ describe('rounds', () => {
   });
 
   it('adds up scores in the order the rounds are played', () => {
-    const rounds = { 0: 1, 11: 3, 12: 5 };
+    const rounds = { 10: 1, 11: 3, 12: 5 };
 
     expect(runningTotals(rounds)).toEqual([0, 5, 8, 9]);
+  });
+
+  it('leaves a gap for a round without a score, up to the last one', () => {
+    const rounds = { 12: 5, 11: null, 9: 2, 8: Number.NaN };
+
+    expect(runningTotals(rounds)).toEqual([0, 5, null, null, 7]);
   });
 
   it('starts a player with no scores at zero', () => {

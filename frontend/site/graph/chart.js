@@ -61,6 +61,8 @@ function createDataset(name, colorName) {
     borderColor: color,
     fill: false,
     label: name,
+    // Draw straight across a round without a score.
+    spanGaps: true,
     tension: 0,
   };
 }

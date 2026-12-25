@@ -1,3 +1,4 @@
+import type { StartingDouble } from '../game/types.ts';
 import type { createGraph } from '../graph/chart.ts';
 import type { createAddPlayerForm } from './components/add-player-form.ts';
 import type { createFinalBar } from './components/final-bar.ts';
@@ -21,5 +22,6 @@ export type Views = {
   finalBar: ReturnType<typeof createFinalBar>;
   options: ReturnType<typeof createGameOptions>;
   graph: Graph;
+  onChooseLength: (startingDouble: StartingDouble) => void;
   onPlay: () => void;
 };

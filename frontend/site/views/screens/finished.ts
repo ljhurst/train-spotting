@@ -15,7 +15,7 @@ export function finishedScreen(game: Game, views: Views) {
   return html`<div id="play-screen">
     <section class="section pt-0">
       <div class="container is-max-desktop">
-        ${winner(game.players)}
+        ${winner(game)}
         <div class="columns is-desktop">
           ${wide ? html`<div id="score-column" class="column">${standings}</div>` : nothing}
           <div id="graph-column" class="column">${graphCard(graph)}</div>

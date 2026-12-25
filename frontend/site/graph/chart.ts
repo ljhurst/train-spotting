@@ -10,8 +10,9 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js';
-import { ROUNDS, runningTotals } from '../game/rounds.ts';
-import type { Player } from '../game/types.ts';
+import { newGame } from '../game/game.ts';
+import { doubles, runningTotals } from '../game/rounds.ts';
+import type { Game } from '../game/types.ts';
 import type { TrainId } from '../trains.ts';
 import { trainColor } from '../trains.ts';
 
@@ -28,7 +29,7 @@ Chart.register(
 type Line = ChartDataset<'line', number[]>;
 
 /**
- * A running-total line per player, redrawn from the players given to `show`.
+ * A running-total line per player, redrawn from the game given to `show`.
  * `element` holds the drawing, to be placed wherever it should appear.
  */
 export function createGraph() {
@@ -40,17 +41,18 @@ export function createGraph() {
     canvas.getContext('2d') as CanvasRenderingContext2D,
     chartConfig(),
   );
-  let shown: Player[] = [];
+  let shown = newGame();
   let highlighted: string | null = null;
 
   return {
     element,
 
-    show(players: Player[]) {
+    show(game: Game) {
       const { datasets } = chart.data;
-      shown = players;
+      shown = game;
+      chart.data.labels = ['Start', ...doubles(game.startingDouble)];
       // Reusing a player's dataset keeps a line hidden from the legend hidden.
-      chart.data.datasets = players.map(({ name, color, scores }) => {
+      chart.data.datasets = game.players.map(({ name, color, scores }) => {
         const dataset =
           datasets.find(({ label }) => label === name) ?? createDataset(name);
         Object.assign(dataset, lineStyle(name, color));
@@ -69,7 +71,7 @@ export function createGraph() {
 
   function lineStyle(name: string, colorName: TrainId) {
     const color = trainColor(colorName);
-    const picked = shown.some((player) => player.name === highlighted);
+    const picked = shown.players.some((player) => player.name === highlighted);
     const faded = picked && name !== highlighted;
 
     return {
@@ -93,7 +95,6 @@ function chartConfig(): ChartConfiguration<'line', Line['data']> {
   return {
     type: 'line',
     data: {
-      labels: ['Start', ...ROUNDS],
       datasets: [],
     },
     options: {

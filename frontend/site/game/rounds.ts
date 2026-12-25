@@ -1,7 +1,12 @@
-import type { Player } from './types.ts';
+import type { Game, Player, StartingDouble } from './types.ts';
 
-/** The domino each round is played on, in order. */
-export const ROUNDS = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+/** The domino each round is played on, from the starting double down to zero. */
+export function doubles(startingDouble: StartingDouble) {
+  return Array.from(
+    { length: startingDouble + 1 },
+    (_, round) => startingDouble - round,
+  );
+}
 
 /** A starting zero, then the total after each round. */
 export function runningTotals(scores: number[]) {
@@ -15,8 +20,8 @@ export function totalScore(scores: number[]) {
 }
 
 /** Whether every player has a score for every round. */
-export function isFinished(players: Player[]) {
-  return savedRounds(players) === ROUNDS.length;
+export function isFinished({ startingDouble, players }: Game) {
+  return savedRounds(players) === doubles(startingDouble).length;
 }
 
 /** Whether `round`, counted from zero, is one of those already saved. */

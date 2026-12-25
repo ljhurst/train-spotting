@@ -9,12 +9,17 @@ beforeEach(() => {
 
 describe('session storage', () => {
   it('is an unstarted, empty game before anything is saved', () => {
-    expect(getGame()).toEqual({ started: false, players: [] });
+    expect(getGame()).toEqual({
+      started: false,
+      startingDouble: 12,
+      players: [],
+    });
   });
 
   it('keeps the saved shape under one key', () => {
     const game: Game = {
       started: true,
+      startingDouble: 6,
       players: [{ name: 'Ann', color: 'red', scores: [5] }],
     };
 

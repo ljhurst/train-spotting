@@ -4,6 +4,7 @@ import {
   clearScores,
   getPlayerNameError,
   removePlayer,
+  saveRound,
   setScore,
 } from '../../site/scores/players.js';
 
@@ -21,10 +22,23 @@ describe('getPlayerNameError', () => {
 });
 
 describe('changing the players', () => {
-  it('adds a player unscored, after the others', () => {
+  it('adds a player after the others, zero for saved rounds', () => {
     expect(addPlayer(players, 'Bob', 'blue')).toEqual([
       ann,
-      { name: 'Bob', color: 'blue', rounds: {} },
+      { name: 'Bob', color: 'blue', rounds: { 12: 0 } },
+    ]);
+  });
+
+  it('saves a round for everyone', () => {
+    const both = addPlayer(players, 'Bob', 'blue');
+    const scores = new Map([
+      ['Ann', 3],
+      ['Bob', 0],
+    ]);
+
+    expect(saveRound(both, 11, scores).map((p) => p.rounds)).toEqual([
+      { 12: 5, 11: 3 },
+      { 12: 0, 11: 0 },
     ]);
   });
 

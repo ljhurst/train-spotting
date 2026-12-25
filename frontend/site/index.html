@@ -71,72 +71,57 @@
         </div>
     </div>
 
-    <section id="play-screen" class="section pt-0" hidden>
-        <h2 class="title">
-            Scores
-        </h2>
-
-        <div class="table-container">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <td style="min-width: 90px"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-12.jpg" alt="double-12"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-11.jpg" alt="double-11"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-10.jpg" alt="double-10"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-9.jpg" alt="double-9"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-8.jpg" alt="double-8"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-7.jpg" alt="double-7"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-6.jpg" alt="double-6"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-5.jpg" alt="double-5"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-4.jpg" alt="double-4"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-3.jpg" alt="double-3"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-2.jpg" alt="double-2"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-1.jpg" alt="double-1"></td>
-                        <td class="tile-heading"><img class="tile-image" src="/assets/double-0.jpg" alt="double-0"></td>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </div>
-
-        <div id="canvas-container">
-            <canvas id="canvas"></canvas>
-        </div>
-
-        <section class="section">
-            <div class="container">
-                <div class="level">
-                    <div class="level-left">
+    <div id="play-screen" hidden>
+        <section class="section pt-0">
+            <div id="round-entry" class="box round-card">
+                <div class="round-nav">
+                    <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
+                    <div class="has-text-centered">
+                        <img id="round-tile" class="round-tile" src="/assets/double-12.jpg" alt="double 12">
+                        <p id="round-number" class="is-size-7 mt-1"></p>
                     </div>
-                    <div class="level-right">
-                        <div class="level-item buttons">
-                            <button id="btn-download-results" class="button is-info">Download Results</button>
+                    <button id="btn-next-round" type="button" class="button is-medium" aria-label="Next round">&rsaquo;</button>
+                </div>
+                <div id="round-scores"></div>
+            </div>
+
+            <div id="canvas-container">
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div class="container mt-5">
+                <details id="all-rounds" class="box">
+                    <summary class="has-text-weight-bold">All rounds</summary>
+                    <p class="is-size-7 mt-2">Tap a score to fix that round.</p>
+                    <div class="table-container">
+                        <table id="round-sheet" class="table is-narrow is-striped"></table>
+                    </div>
+                </details>
+
+                <details id="game-options" class="box">
+                    <summary class="has-text-weight-bold">Players and game options</summary>
+                    <div id="options-slot" class="mt-4"></div>
+                    <hr>
+                    <div id="quit-link" class="has-text-centered">
+                        <button id="btn-quit" type="button" class="button is-ghost has-text-danger">Quit this game</button>
+                    </div>
+                    <div id="quit-confirm" class="notification is-danger is-light" hidden>
+                        <p class="mb-3">Quit and erase the scores? Players are kept.</p>
+                        <div class="buttons">
+                            <button id="btn-keep-playing" type="button" class="button">Keep playing</button>
+                            <button id="btn-erase" type="button" class="button is-danger">Erase scores</button>
                         </div>
                     </div>
+                </details>
+                <div class="buttons is-centered">
+                    <button id="btn-download-results" type="button" class="button is-info">Download Results</button>
                 </div>
             </div>
         </section>
-
-        <div class="container">
-            <details id="game-options" class="box">
-                <summary class="has-text-weight-bold">Players and game options</summary>
-                <div id="options-slot" class="mt-4"></div>
-                <hr>
-                <div id="quit-link" class="has-text-centered">
-                    <button id="btn-quit" type="button" class="button is-ghost has-text-danger">Quit this game</button>
-                </div>
-                <div id="quit-confirm" class="notification is-danger is-light" hidden>
-                    <p class="mb-3">Quit and erase the scores? Players are kept.</p>
-                    <div class="buttons">
-                        <button id="btn-keep-playing" type="button" class="button">Keep playing</button>
-                        <button id="btn-erase" type="button" class="button is-danger">Erase scores</button>
-                    </div>
-                </div>
-            </details>
+        <div id="round-bar" class="bottom-bar">
+            <button id="btn-save-round" type="button" class="button is-link is-medium"></button>
         </div>
-    </section>
+    </div>
 
     <footer class="footer">
         <div class="content has-text-centered">

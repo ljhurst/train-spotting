@@ -5,43 +5,48 @@ import {
   addPlayer,
   clearScores,
   removePlayer,
+  saveRound,
   setScore,
 } from './scores/players.js';
 import { getGame, saveGame } from './storage/session.js';
 import { createAddPlayerForm } from './views/add-player-form.js';
 import { createGameOptions } from './views/game-options.js';
 import { createPlayerList } from './views/player-list.js';
-import { createScoreTable } from './views/score-table.js';
+import { createRoundEntry } from './views/round-entry.js';
+import { createRoundSheet } from './views/round-sheet.js';
 import { showScreen } from './views/screens.js';
 
 document.getElementById('app-version').textContent = `v${version}`;
 
 const graph = createGraph(document.getElementById('canvas'));
 
-const table = createScoreTable(document.querySelector('tbody'), {
-  onScore: (name, round, score) =>
+const entry = createRoundEntry({
+  onSave: (round, scores) =>
+    commit({ players: saveRound(getPlayers(), round, scores) }),
+  onEdit: (name, round, score) =>
     commit({ players: setScore(getPlayers(), name, round, score) }),
+});
+
+const sheet = createRoundSheet({
+  onPick: (index) => {
+    entry.goTo(index);
+    document.getElementById('round-entry').scrollIntoView();
+  },
 });
 
 const form = createAddPlayerForm({
   getPlayers,
-  onAdd: (name, color) => {
-    const players = addPlayer(getPlayers(), name, color);
-    table.add(players.at(-1));
-    commit({ players });
-  },
+  onAdd: (name, color) =>
+    commit({ players: addPlayer(getPlayers(), name, color) }),
 });
 
 const list = createPlayerList({
-  onRemove: (name) => {
-    table.remove(name);
-    commit({ players: removePlayer(getPlayers(), name) });
-  },
+  onRemove: (name) => commit({ players: removePlayer(getPlayers(), name) }),
 });
 
 createGameOptions({
   onQuit: () => {
-    table.clear();
+    entry.reset();
     list.reset();
     commit({ started: false, players: clearScores(getPlayers()) });
     window.scrollTo(0, 0);
@@ -57,9 +62,6 @@ document
   .getElementById('btn-download-results')
   .addEventListener('click', () => downloadResults(getPlayers()));
 
-for (const player of getPlayers()) {
-  table.add(player);
-}
 render(getGame());
 
 function getPlayers() {
@@ -79,5 +81,7 @@ function render(game) {
   graph.show(game.players);
   list.show(game.players);
   form.show(game.players);
+  entry.show(game.players);
+  sheet.show(game.players);
   showScreen(game);
 }

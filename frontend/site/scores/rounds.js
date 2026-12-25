@@ -23,3 +23,16 @@ export function runningTotals(rounds) {
 export function totalScore(rounds) {
   return Object.values(rounds).reduce((acc, val) => acc + val, 0);
 }
+
+/** How many rounds, from the first, have a score for every player. */
+export function savedRounds(players) {
+  if (players.length === 0) {
+    return 0;
+  }
+
+  const unsaved = ROUNDS.findIndex(
+    (round) => !players.every(({ rounds }) => Number.isFinite(rounds[round])),
+  );
+
+  return unsaved === -1 ? ROUNDS.length : unsaved;
+}

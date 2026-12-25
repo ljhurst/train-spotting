@@ -7,11 +7,6 @@
   display: block;
 }
 
-[hidden] {
-  /* biome-ignore lint/complexity/noImportantStyles: Bulma's display classes would otherwise show hidden elements. */
-  display: none !important;
-}
-
 .swatches {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 64px));
@@ -79,7 +74,7 @@
   white-space: nowrap;
 }
 
-#options-slot .box {
+.embedded .box {
   padding: 0;
   box-shadow: none;
 }
@@ -136,11 +131,6 @@
   position: sticky;
   left: 0;
   background: var(--bulma-scheme-main);
-}
-
-#fix-slot .box {
-  padding: 0;
-  box-shadow: none;
 }
 
 .standing-row {
@@ -212,7 +202,7 @@ button.player-name[aria-pressed="true"] {
 
 /* Bulma's desktop width, matching its side-by-side columns. */
 @media (min-width: 1024px) {
-  body.is-playing .section > .container {
+  .is-playing .section > .container {
     max-width: 1280px;
   }
 
@@ -225,23 +215,11 @@ button.player-name[aria-pressed="true"] {
     max-width: none;
   }
 
-  #play-screen:not(.is-finished) #standings {
-    display: none;
-  }
-
   /* Whichever card is in the left column ends level with the graph. */
-  #play-screen:not(.is-finished) #round-slot,
-  #play-screen:not(.is-finished) #round-entry,
-  #play-screen.is-finished #standings-before,
-  #play-screen.is-finished #standings,
+  #score-column > *,
+  #score-column > .block > .box,
   #graph-column > .box {
     height: 100%;
-  }
-
-  /* Its empty sibling would otherwise add a margin under it. */
-  #play-screen:not(.is-finished) #standings-before,
-  #play-screen.is-finished #round-slot {
-    display: none;
   }
 
   #graph-column > .box {

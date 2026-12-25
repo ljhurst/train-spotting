@@ -206,3 +206,91 @@
     width: 100%;
   }
 }
+
+button.round-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.round-name[aria-pressed="true"] {
+  text-decoration: underline;
+}
+
+.round-row .standing-last,
+.round-row .standing-total {
+  min-width: 2.5em;
+  text-align: right;
+}
+
+.round-score-heading {
+  width: 84px;
+  text-align: center;
+}
+
+/* Bulma's desktop width, matching its side-by-side columns. */
+@media (min-width: 1024px) {
+  body.is-playing .section > .container {
+    max-width: 1280px;
+  }
+
+  #score-column {
+    flex: none;
+    width: calc(480px + 1.5rem);
+  }
+
+  #score-column .box {
+    max-width: none;
+  }
+
+  #play-screen:not(.is-finished) #standings {
+    display: none;
+  }
+
+  /* Whichever card is in the left column ends level with the graph. */
+  #play-screen:not(.is-finished) #round-slot,
+  #play-screen:not(.is-finished) #round-entry,
+  #play-screen.is-finished #standings-before,
+  #play-screen.is-finished #standings,
+  #graph-column > .box {
+    height: 100%;
+  }
+
+  /* Its empty sibling would otherwise add a margin under it. */
+  #play-screen:not(.is-finished) #standings-before,
+  #play-screen.is-finished #round-slot {
+    display: none;
+  }
+
+  #graph-column > .box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #canvas-container {
+    flex: 1;
+    height: auto;
+    min-height: 420px;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .round-row {
+    padding: 3px 0;
+  }
+
+  .round-tile {
+    width: 90px;
+  }
+
+  .input.round-score {
+    height: 38px;
+  }
+}

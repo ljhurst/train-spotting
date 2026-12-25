@@ -1,11 +1,14 @@
 import { isFinished, ROUNDS, savedRounds } from '../scores/rounds.js';
+import { standings } from '../scores/standings.js';
 import { trainImage } from '../trains.js';
+import { wideScreen } from './breakpoint.js';
 
 /**
  * One round's score boxes and the button that saves them. `onSave` gets a whole
- * round; `onEdit` gets one corrected score in a round already saved.
+ * round; `onEdit` gets one corrected score in a round already saved. On a wide
+ * screen the rows also carry the standings, and `onPickName` gets a tapped name.
  */
-export function createRoundEntry({ onSave, onEdit }) {
+export function createRoundEntry({ onSave, onEdit, onPickName }) {
   const card = document.getElementById('round-entry');
   const scores = document.getElementById('round-scores');
   const previous = document.getElementById('btn-previous-round');
@@ -17,6 +20,7 @@ export function createRoundEntry({ onSave, onEdit }) {
   // Which round is being looked at, or null to follow the one being played.
   let viewing = null;
   let shown = '';
+  let picked = null;
   // Numbers typed for the round being played, by name, until it is saved.
   const draft = new Map();
 
@@ -36,6 +40,13 @@ export function createRoundEntry({ onSave, onEdit }) {
     viewing = null;
     draft.clear();
     onSave(round, entered);
+  });
+
+  scores.addEventListener('click', ({ target }) => {
+    const name = target.closest('button')?.dataset.pick;
+    if (name !== undefined) {
+      onPickName(name);
+    }
   });
 
   scores.addEventListener('input', ({ target }) => {
@@ -88,6 +99,15 @@ export function createRoundEntry({ onSave, onEdit }) {
 
     goTo,
 
+    markPicked(name) {
+      picked = name;
+      showPicked();
+    },
+
+    focusFirst() {
+      inputs()[0]?.focus();
+    },
+
     reset() {
       viewing = null;
       shown = '';
@@ -125,7 +145,14 @@ export function createRoundEntry({ onSave, onEdit }) {
     next.disabled = round >= saved || round === ROUNDS.length - 1;
 
     renderRows(round, saved);
+    if (isMerged()) {
+      showStandings(saved);
+    }
     updateBar();
+  }
+
+  function isMerged() {
+    return wideScreen.matches && !isFinished(players);
   }
 
   // Rebuilding the rows drops focus, so only do it when they would differ.
@@ -133,6 +160,8 @@ export function createRoundEntry({ onSave, onEdit }) {
     const key = JSON.stringify([
       round,
       round < saved,
+      isMerged(),
+      saved > 0,
       players.map(({ name, color }) => [name, color]),
     ]);
     if (key === shown) {
@@ -141,15 +170,52 @@ export function createRoundEntry({ onSave, onEdit }) {
 
     shown = key;
 
-    scores.replaceChildren(
-      ...players.map((player, position) => {
-        const row = createRow(player, position);
-        const input = row.querySelector('input');
-        const typed = round < saved ? undefined : draft.get(player.name);
-        input.value = typed ?? player.rounds[ROUNDS[round]] ?? '';
-        return row;
-      }),
+    const merged = isMerged();
+    const rows = ordered(merged).map((player, position) => {
+      const row = createRow(player, position, merged);
+      const input = row.querySelector('input');
+      const typed = round < saved ? undefined : draft.get(player.name);
+      input.value = typed ?? player.rounds[ROUNDS[round]] ?? '';
+      return row;
+    });
+    if (merged && saved > 0) {
+      rows.unshift(createHeadings());
+    }
+    scores.replaceChildren(...rows);
+  }
+
+  // Sorted only when the rows are rebuilt, so none move under a typing hand.
+  function ordered(merged) {
+    if (!merged) {
+      return players;
+    }
+
+    return standings(players).map(({ name }) =>
+      players.find((player) => player.name === name),
     );
+  }
+
+  function showStandings(saved) {
+    for (const { name, rank, last, total } of standings(players)) {
+      const row = inputs()
+        .find((input) => input.dataset.name === name)
+        .closest('.round-row');
+      const texts = saved > 0 ? [rank, `+${last}`, total] : ['', '', ''];
+      const cells = ['.standing-rank', '.standing-last', '.standing-total'];
+      for (const [i, cell] of cells.entries()) {
+        row.querySelector(cell).textContent = texts[i];
+      }
+    }
+    showPicked();
+  }
+
+  function showPicked() {
+    for (const button of scores.querySelectorAll('button[data-pick]')) {
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.pick === picked),
+      );
+    }
   }
 
   function updateBar() {
@@ -174,7 +240,7 @@ export function createRoundEntry({ onSave, onEdit }) {
   }
 }
 
-function createRow({ name, color }, position) {
+function createRow({ name, color }, position, merged) {
   const row = document.createElement('div');
   row.className = 'round-row';
   row.innerHTML = `
@@ -183,7 +249,51 @@ function createRow({ name, color }, position) {
     <input id="score-${position}" class="input round-score" type="text" inputmode="numeric" enterkeyhint="next" maxlength="3" autocomplete="off">
   `;
   row.querySelector('label').textContent = name;
-  row.querySelector('input').dataset.name = name;
+  const input = row.querySelector('input');
+  input.dataset.name = name;
+  if (merged) {
+    addStandingCells(row, name);
+    input.setAttribute('aria-label', `${name} score`);
+  }
 
   return row;
+}
+
+// Beside the graph a name picks out its line, so it is a button, not a label.
+function addStandingCells(row, name) {
+  const pick = document.createElement('button');
+  pick.type = 'button';
+  pick.tabIndex = -1;
+  pick.className = 'round-name has-text-weight-semibold';
+  pick.dataset.pick = name;
+  pick.textContent = name;
+  row.querySelector('label').replaceWith(pick);
+
+  row.prepend(createCell('standing-rank'));
+  row
+    .querySelector('input')
+    .before(
+      createCell('standing-last is-size-7'),
+      createCell('standing-total has-text-weight-bold'),
+    );
+}
+
+function createHeadings() {
+  const row = document.createElement('div');
+  row.className = 'round-row round-headings is-size-7';
+  row.innerHTML = `
+    <span class="standing-rank">#</span>
+    <span class="round-name">Lowest wins</span>
+    <span class="standing-last">Last</span>
+    <span class="standing-total">Total</span>
+    <span class="round-score-heading">Score</span>
+  `;
+
+  return row;
+}
+
+function createCell(className) {
+  const cell = document.createElement('span');
+  cell.className = className;
+  return cell;
 }

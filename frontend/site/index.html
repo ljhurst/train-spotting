@@ -26,7 +26,7 @@
 
 <body>
     <section class="section">
-        <div class="container">
+        <div class="container is-max-desktop">
             <h1 class="title">
                 Trains
             </h1>
@@ -35,7 +35,7 @@
 
     <div id="setup-screen">
         <section class="section pt-0">
-            <div class="container">
+            <div class="container is-max-desktop">
                 <div id="setup-slot">
                     <div id="players-panel" class="columns is-desktop is-variable is-6 is-flex-direction-row-reverse">
                         <div class="column">
@@ -73,72 +73,79 @@
 
     <div id="play-screen" hidden>
         <section class="section pt-0">
-            <div id="winner" class="block" hidden>
-                <div class="notification is-success has-text-centered round-card">
-                    <p id="winner-name" class="title is-4 mb-1"></p>
-                    <p id="winner-total"></p>
+        <div class="container is-max-desktop">
+                <div id="winner" class="block" hidden>
+                    <div class="notification is-success has-text-centered round-card">
+                        <p id="winner-name" class="title is-4 mb-1"></p>
+                        <p id="winner-total"></p>
+                    </div>
+                    <p id="blow-up" class="has-text-centered"></p>
                 </div>
-                <p id="blow-up" class="has-text-centered"></p>
-            </div>
 
-            <div id="round-slot" class="block">
-                <div id="round-entry" class="box round-card">
-                    <div class="round-nav">
-                        <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
-                        <div class="has-text-centered">
-                            <img id="round-tile" class="round-tile" src="/assets/double-12.jpg" alt="double 12">
-                            <p id="round-number" class="is-size-7 mt-1"></p>
+                <div class="columns is-desktop">
+                    <div id="score-column" class="column">
+                        <div id="round-slot" class="block">
+                            <div id="round-entry" class="box round-card">
+                                <div class="round-nav">
+                                    <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
+                                    <div class="has-text-centered">
+                                        <img id="round-tile" class="round-tile" src="/assets/double-12.jpg" alt="double 12">
+                                        <p id="round-number" class="is-size-7 mt-1"></p>
+                                    </div>
+                                    <button id="btn-next-round" type="button" class="button is-medium" aria-label="Next round">&rsaquo;</button>
+                                </div>
+                                <div id="round-scores"></div>
+                            </div>
                         </div>
-                        <button id="btn-next-round" type="button" class="button is-medium" aria-label="Next round">&rsaquo;</button>
+
+                        <div id="standings-before" class="block">
+                            <div id="standings" class="box round-card" hidden>
+                                <h2 class="title is-5 mb-2">Standings</h2>
+                                <p class="is-size-7 mb-2">Lowest wins. Tap a player to highlight their line.</p>
+                                <div id="standing-rows"></div>
+                            </div>
+                        </div>
                     </div>
-                    <div id="round-scores"></div>
+                    <div id="graph-column" class="column">
+                        <div class="box">
+                            <h2 class="title is-5 mb-2">The race</h2>
+                            <div id="canvas-container">
+                                <canvas id="canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div id="standings-before" class="block">
-                <div id="standings" class="box round-card" hidden>
-                    <h2 class="title is-5 mb-2">Standings</h2>
-                    <p class="is-size-7 mb-2">Lowest wins. Tap a player to highlight their line.</p>
-                    <div id="standing-rows"></div>
+                <div id="standings-after" class="block"></div>
+
+                <div>
+                    <details id="all-rounds" class="box">
+                        <summary class="has-text-weight-bold">All rounds</summary>
+                        <p class="is-size-7 mt-2">Tap a score to fix that round.</p>
+                        <div class="table-container">
+                            <table id="round-sheet" class="table is-narrow is-striped"></table>
+                        </div>
+                    </details>
+
+                    <details id="game-options" class="box">
+                        <summary class="has-text-weight-bold">Players and game options</summary>
+                        <div id="options-slot" class="mt-4"></div>
+                        <hr>
+                        <div id="quit-link" class="has-text-centered">
+                            <button id="btn-quit" type="button" class="button is-ghost has-text-danger">Quit this game</button>
+                        </div>
+                        <div id="quit-confirm" class="buttons is-centered confirm-buttons" hidden>
+                            <button type="button" class="button" data-clear="cancel">Cancel</button>
+                            <button type="button" class="button is-danger is-outlined" data-clear="everything">Clear everything</button>
+                            <button type="button" class="button is-danger" data-clear="scores">Clear scores</button>
+                        </div>
+                    </details>
+                    <details id="fix-score" class="box" hidden>
+                        <summary class="has-text-weight-bold">Fix a score</summary>
+                        <div id="fix-slot" class="mt-4"></div>
+                    </details>
                 </div>
-            </div>
-
-            <div class="box">
-                <h2 class="title is-5 mb-2">The race</h2>
-                <div id="canvas-container">
-                    <canvas id="canvas"></canvas>
-                </div>
-            </div>
-
-            <div id="standings-after" class="block"></div>
-
-            <div class="container">
-                <details id="all-rounds" class="box">
-                    <summary class="has-text-weight-bold">All rounds</summary>
-                    <p class="is-size-7 mt-2">Tap a score to fix that round.</p>
-                    <div class="table-container">
-                        <table id="round-sheet" class="table is-narrow is-striped"></table>
-                    </div>
-                </details>
-
-                <details id="game-options" class="box">
-                    <summary class="has-text-weight-bold">Players and game options</summary>
-                    <div id="options-slot" class="mt-4"></div>
-                    <hr>
-                    <div id="quit-link" class="has-text-centered">
-                        <button id="btn-quit" type="button" class="button is-ghost has-text-danger">Quit this game</button>
-                    </div>
-                    <div id="quit-confirm" class="buttons is-centered confirm-buttons" hidden>
-                        <button type="button" class="button" data-clear="cancel">Cancel</button>
-                        <button type="button" class="button is-danger is-outlined" data-clear="everything">Clear everything</button>
-                        <button type="button" class="button is-danger" data-clear="scores">Clear scores</button>
-                    </div>
-                </details>
-                <details id="fix-score" class="box" hidden>
-                    <summary class="has-text-weight-bold">Fix a score</summary>
-                    <div id="fix-slot" class="mt-4"></div>
-                </details>
-            </div>
+        </div>
         </section>
         <div id="round-bar" class="bottom-bar">
             <button id="btn-save-round" type="button" class="button is-link is-medium"></button>

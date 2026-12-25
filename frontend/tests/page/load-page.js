@@ -21,6 +21,17 @@ class ChartStub {
   update() {}
 }
 
+let wide = false;
+let breakpointListeners = [];
+
+/** Resizes across the desktop breakpoint, or sets the width for the next load. */
+export function setWide(matches) {
+  wide = matches;
+  for (const listener of breakpointListeners) {
+    listener();
+  }
+}
+
 /** Builds the page afresh, as a browser reload would: sessionStorage survives. */
 export async function loadPage() {
   document.body.innerHTML = new DOMParser().parseFromString(
@@ -31,6 +42,13 @@ export async function loadPage() {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
 
   vi.stubGlobal('scrollTo', () => {});
+  breakpointListeners = [];
+  vi.stubGlobal('matchMedia', () => ({
+    get matches() {
+      return wide;
+    },
+    addEventListener: (_type, listener) => breakpointListeners.push(listener),
+  }));
   HTMLElement.prototype.scrollIntoView = () => {};
 
   vi.resetModules();

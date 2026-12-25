@@ -11,6 +11,7 @@ import {
 import { isFinished } from './scores/rounds.js';
 import { getGame, saveGame } from './storage/session.js';
 import { createAddPlayerForm } from './views/add-player-form.js';
+import { wideScreen } from './views/breakpoint.js';
 import { createFinalResults } from './views/final-results.js';
 import { createGameOptions } from './views/game-options.js';
 import { createPlayerList } from './views/player-list.js';
@@ -28,6 +29,8 @@ const entry = createRoundEntry({
     commit({ players: saveRound(getPlayers(), round, scores) });
     if (isFinished(getPlayers())) {
       window.scrollTo(0, 0);
+    } else if (wideScreen.matches) {
+      entry.focusFirst();
     } else {
       document
         .getElementById('standings')
@@ -36,6 +39,7 @@ const entry = createRoundEntry({
   },
   onEdit: (name, round, score) =>
     commit({ players: setScore(getPlayers(), name, round, score) }),
+  onPickName: (name) => ranking.toggle(name),
 });
 
 const sheet = createRoundSheet({
@@ -45,7 +49,12 @@ const sheet = createRoundSheet({
   },
 });
 
-const ranking = createStandings({ onPick: (name) => graph.highlight(name) });
+const ranking = createStandings({
+  onPick: (name) => {
+    graph.highlight(name);
+    entry.markPicked(name);
+  },
+});
 
 const form = createAddPlayerForm({
   getPlayers,
@@ -69,6 +78,7 @@ document.getElementById('btn-play').addEventListener('click', () => {
   window.scrollTo(0, 0);
 });
 
+wideScreen.addEventListener('change', () => render(getGame()));
 render(getGame());
 
 function getPlayers() {

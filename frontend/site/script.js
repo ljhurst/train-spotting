@@ -17,35 +17,44 @@ import { createAddPlayerForm } from './views/components/add-player-form.js';
 import { createFinalBar } from './views/components/final-bar.js';
 import { createGameOptions } from './views/components/game-options.js';
 import { createPlayerList } from './views/components/player-list.js';
-import { createRoundEntry } from './views/components/round-entry.js';
+import { createRoundBar } from './views/components/round/bar.js';
+import { createRoundCard } from './views/components/round/card.js';
 import { createRoundSheet } from './views/components/round-sheet.js';
 import { createStandings } from './views/components/standings.js';
+import { createRoundState } from './views/state/round-state.js';
+import { createSelection } from './views/state/selection.js';
 
 document.getElementById('app-version').textContent = `v${version}`;
 
 const root = document.getElementById('app');
 const graph = createGraph();
 
-const entry = createRoundEntry({
-  onSave: (scores) => commit(playRound(getGame(), scores)),
+const roundState = createRoundState();
+const selection = createSelection(() => {
+  graph.highlight(selection.name);
+  draw();
+});
+
+const card = createRoundCard({
+  state: roundState,
+  selection,
   onEdit: (name, round, score) =>
     commit(correctScore(getGame(), name, round, score)),
-  onPickName: (name) => ranking.toggle(name),
+  redraw: draw,
+});
+
+const bar = createRoundBar({
+  state: roundState,
+  onSave: (scores) => commit(playRound(getGame(), scores)),
   onShowLeaders: () => ranking.reveal(),
   redraw: draw,
 });
 
 const sheet = createRoundSheet({
-  onPick: (index) => entry.reveal(index),
+  onPick: (index) => card.reveal(index),
 });
 
-const ranking = createStandings({
-  onPick: (name) => {
-    graph.highlight(name);
-    entry.markPicked(name);
-  },
-  redraw: draw,
-});
+const ranking = createStandings({ selection });
 
 const form = createAddPlayerForm({
   getPlayers,
@@ -54,7 +63,7 @@ const form = createAddPlayerForm({
 
 const list = createPlayerList({
   onRemove: (name) => {
-    entry.forget(name);
+    roundState.forget(name);
     commit(leave(getGame(), name));
   },
   redraw: draw,
@@ -72,7 +81,8 @@ const options = createGameOptions({
 });
 
 const views = {
-  entry,
+  card,
+  bar,
   sheet,
   ranking,
   form,
@@ -95,11 +105,11 @@ function getPlayers() {
 }
 
 function startOver(choice) {
-  entry.reset();
+  roundState.reset();
   list.reset();
-  ranking.reset();
   finalBar.reset();
   commit(reset(getGame(), choice));
+  selection.clear();
   window.scrollTo(0, 0);
 }
 
@@ -107,6 +117,7 @@ function commit(game) {
   saveGame(game);
   graph.show(game.players);
   draw();
+  return game;
 }
 
 function draw() {

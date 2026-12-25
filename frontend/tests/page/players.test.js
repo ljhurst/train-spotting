@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { chart, loadPage } from './load-page.js';
+import { chart, loadPage, setWide } from './load-page.js';
 
 beforeEach(async () => {
   sessionStorage.clear();
+  setWide(false);
   await loadPage();
 });
 
@@ -405,6 +406,78 @@ describe('a finished game', () => {
   });
 });
 
+describe('on a wide screen', () => {
+  beforeEach(() => {
+    setWide(true);
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+  });
+
+  it('sorts the scorecard by standings once a round is saved', () => {
+    expect(playerOrder()).toEqual(['Ann', 'Bob']);
+
+    saveRound({ Ann: 9, Bob: 2 });
+
+    expect(playerOrder()).toEqual(['Bob', 'Ann']);
+    expect(scorecardRow('Ann')).toEqual(['2', '+9', '9']);
+    expect(document.activeElement).toBe(scoreInput('Bob'));
+  });
+
+  it('holds the order while an earlier score is fixed', () => {
+    saveRound({ Ann: 9, Bob: 2 });
+    document.getElementById('btn-previous-round').click();
+
+    fix('Ann', 0);
+
+    expect(playerOrder()).toEqual(['Bob', 'Ann']);
+    expect(scorecardRow('Ann')).toEqual(['1', '+0', '0']);
+
+    saveButton().click();
+
+    expect(playerOrder()).toEqual(['Ann', 'Bob']);
+  });
+
+  it('highlights a line from its name', () => {
+    const [ann] = chart.data.datasets;
+    const name = () => document.querySelector('[data-pick="Ann"]');
+
+    name().click();
+
+    expect(ann.borderWidth).toBe(6);
+    expect(name().getAttribute('aria-pressed')).toBe('true');
+
+    name().click();
+
+    expect(ann.borderWidth).toBe(3);
+  });
+
+  it('goes back to seat order, keeping typed numbers, when narrowed', () => {
+    saveRound({ Ann: 9, Bob: 2 });
+    type('Ann', 4);
+
+    setWide(false);
+
+    expect(playerOrder()).toEqual(['Ann', 'Bob']);
+    expect(document.querySelector('[data-pick]')).toBeNull();
+    expect(scoreInput('Ann').value).toBe('4');
+  });
+
+  it('puts the standings beside the graph once finished', () => {
+    for (let round = 0; round < 13; round++) {
+      saveRound({ Ann: 1, Bob: 2 });
+    }
+    const standings = () => document.getElementById('standings');
+
+    expect(standings().parentElement.id).toBe('standings-before');
+    expect(document.querySelector('[data-pick]')).toBeNull();
+
+    setWide(false);
+
+    expect(standings().parentElement.id).toBe('standings-after');
+  });
+});
+
 describe('a game', () => {
   it('keeps the starting point after quitting', () => {
     addPlayer('Ann');
@@ -608,5 +681,18 @@ function standingRow(name) {
 function standingRows() {
   return [...document.querySelectorAll('#standing-rows button')].map((row) =>
     [...row.querySelectorAll('span:not(.image)')].map((s) => s.textContent),
+  );
+}
+
+function playerOrder() {
+  return [...document.querySelectorAll('#round-scores input')].map(
+    (input) => input.dataset.name,
+  );
+}
+
+function scorecardRow(name) {
+  const row = scoreInput(name).closest('.round-row');
+  return ['.standing-rank', '.standing-last', '.standing-total'].map(
+    (cell) => row.querySelector(cell).textContent,
   );
 }

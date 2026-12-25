@@ -12,7 +12,7 @@ export function createStandings({ onPick }) {
   list.addEventListener('click', (event) => {
     const row = event.target.closest('button');
     if (row) {
-      pick(row.dataset.name === picked ? null : row.dataset.name);
+      toggle(row.dataset.name);
     }
   });
 
@@ -23,10 +23,16 @@ export function createStandings({ onPick }) {
       markPicked();
     },
 
+    toggle,
+
     reset() {
       pick(null);
     },
   };
+
+  function toggle(name) {
+    pick(name === picked ? null : name);
+  }
 
   function pick(name) {
     picked = name;

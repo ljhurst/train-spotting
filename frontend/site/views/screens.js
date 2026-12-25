@@ -1,4 +1,5 @@
 import { isFinished } from '../scores/rounds.js';
+import { wideScreen } from './breakpoint.js';
 
 /**
  * Shows setup, play or the final results, carrying the panels they share to
@@ -9,7 +10,16 @@ export function showScreen(game) {
 
   move('players-panel', game.started ? 'options-slot' : 'setup-slot');
   move('round-entry', finished ? 'fix-slot' : 'round-slot');
-  move('standings', finished ? 'standings-after' : 'standings-before');
+  // A finished game reads graph first when stacked, standings first side by side.
+  const stacked = finished && !wideScreen.matches;
+  move('standings', stacked ? 'standings-after' : 'standings-before');
+  document.getElementById('score-column').hidden = stacked;
+  // Empty, it would still widen the gap under the columns.
+  document.getElementById('standings-after').hidden = !stacked;
+  document
+    .getElementById('play-screen')
+    .classList.toggle('is-finished', finished);
+  document.body.classList.toggle('is-playing', game.started);
 
   document.getElementById('setup-screen').hidden = game.started;
   document.getElementById('play-screen').hidden = !game.started;

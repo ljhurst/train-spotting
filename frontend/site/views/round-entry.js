@@ -1,7 +1,7 @@
 import { isFinished, ROUNDS, savedRounds } from '../scores/rounds.js';
 import { standings } from '../scores/standings.js';
-import { trainImage } from '../trains.js';
 import { wideScreen } from './breakpoint.js';
+import { createHeadings, createRow } from './scorecard-row.js';
 
 /**
  * One round's score boxes and the button that saves them. `onSave` gets a whole
@@ -238,62 +238,4 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
       round === ROUNDS.length - 1 ? 'Finish game' : `Save round ${round + 1}`;
     save.disabled = inputs().some((input) => input.value === '');
   }
-}
-
-function createRow({ name, color }, position, merged) {
-  const row = document.createElement('div');
-  row.className = 'round-row';
-  row.innerHTML = `
-    <figure class="image is-32x32"><img class="is-rounded" src="${trainImage(color)}" alt="${color} train"></figure>
-    <label class="round-name has-text-weight-semibold" for="score-${position}"></label>
-    <input id="score-${position}" class="input round-score" type="text" inputmode="numeric" enterkeyhint="next" maxlength="3" autocomplete="off">
-  `;
-  row.querySelector('label').textContent = name;
-  const input = row.querySelector('input');
-  input.dataset.name = name;
-  if (merged) {
-    addStandingCells(row, name);
-    input.setAttribute('aria-label', `${name} score`);
-  }
-
-  return row;
-}
-
-// Beside the graph a name picks out its line, so it is a button, not a label.
-function addStandingCells(row, name) {
-  const pick = document.createElement('button');
-  pick.type = 'button';
-  pick.tabIndex = -1;
-  pick.className = 'round-name has-text-weight-semibold';
-  pick.dataset.pick = name;
-  pick.textContent = name;
-  row.querySelector('label').replaceWith(pick);
-
-  row.prepend(createCell('standing-rank'));
-  row
-    .querySelector('input')
-    .before(
-      createCell('standing-last is-size-7'),
-      createCell('standing-total has-text-weight-bold'),
-    );
-}
-
-function createHeadings() {
-  const row = document.createElement('div');
-  row.className = 'round-row round-headings is-size-7';
-  row.innerHTML = `
-    <span class="standing-rank">#</span>
-    <span class="round-name">Lowest wins</span>
-    <span class="standing-last">Last</span>
-    <span class="standing-total">Total</span>
-    <span class="round-score-heading">Score</span>
-  `;
-
-  return row;
-}
-
-function createCell(className) {
-  const cell = document.createElement('span');
-  cell.className = className;
-  return cell;
 }

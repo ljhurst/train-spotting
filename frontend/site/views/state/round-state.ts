@@ -89,6 +89,6 @@ export function createRoundState() {
     const typed = round < savedRounds(players) ? undefined : draft.get(name);
     const player = players.find((p) => p.name === name);
 
-    return String(typed ?? player?.rounds[ROUNDS[round]] ?? '');
+    return String(typed ?? player?.scores[round] ?? '');
   }
 }

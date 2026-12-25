@@ -25,7 +25,7 @@ Chart.register(
   Tooltip,
 );
 
-type Line = ChartDataset<'line', (number | null)[]>;
+type Line = ChartDataset<'line', number[]>;
 
 /**
  * A running-total line per player, redrawn from the players given to `show`.
@@ -50,11 +50,11 @@ export function createGraph() {
       const { datasets } = chart.data;
       shown = players;
       // Reusing a player's dataset keeps a line hidden from the legend hidden.
-      chart.data.datasets = players.map(({ name, color, rounds }) => {
+      chart.data.datasets = players.map(({ name, color, scores }) => {
         const dataset =
           datasets.find(({ label }) => label === name) ?? createDataset(name);
         Object.assign(dataset, lineStyle(name, color));
-        dataset.data = runningTotals(rounds);
+        dataset.data = runningTotals(scores);
         return dataset;
       });
       chart.update();
@@ -84,8 +84,6 @@ function createDataset(name: string): Line {
   return {
     fill: false,
     label: name,
-    // Draw straight across a round without a score.
-    spanGaps: true,
     tension: 0,
     data: [],
   };

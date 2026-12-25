@@ -5,8 +5,8 @@ import {
   type RoundState,
 } from '../../../site/views/state/round-state.ts';
 
-const ann: Player = { name: 'Ann', color: 'red', rounds: { 12: 9 } };
-const bob: Player = { name: 'Bob', color: 'blue', rounds: { 12: 2 } };
+const ann: Player = { name: 'Ann', color: 'red', scores: [9] };
+const bob: Player = { name: 'Bob', color: 'blue', scores: [2] };
 const players = [ann, bob];
 
 let state: RoundState;
@@ -79,7 +79,7 @@ describe('row order', () => {
 
   it('holds while a score changes in the same round', () => {
     state.rows(players, { ranked: true });
-    const fixed = [{ ...ann, rounds: { 12: 0 } }, bob];
+    const fixed = [{ ...ann, scores: [0] }, bob];
 
     expect(names(state.rows(fixed, { ranked: true }))).toEqual(['Bob', 'Ann']);
   });

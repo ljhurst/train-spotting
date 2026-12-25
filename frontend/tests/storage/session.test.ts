@@ -15,7 +15,7 @@ describe('session storage', () => {
   it('keeps the saved shape under one key', () => {
     const game: Game = {
       started: true,
-      players: [{ name: 'Ann', color: 'red', rounds: { 12: 5 } }],
+      players: [{ name: 'Ann', color: 'red', scores: [5] }],
     };
 
     saveGame(game);

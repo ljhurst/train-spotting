@@ -1,5 +1,5 @@
 import type { TrainId } from '../trains.ts';
-import { ROUNDS, savedRounds } from './rounds.ts';
+import { savedRounds } from './rounds.ts';
 import type { Player, Scores } from './types.ts';
 
 /** Why the name cannot join the game, or an empty string if it can. */
@@ -28,10 +28,9 @@ export function addPlayer(
     return players;
   }
 
-  const missed = ROUNDS.slice(0, savedRounds(players));
-  const rounds = Object.fromEntries(missed.map((round) => [round, 0]));
+  const scores = Array<number>(savedRounds(players)).fill(0);
 
-  return [...players, { name, color, rounds }];
+  return [...players, { name, color, scores }];
 }
 
 /** The players without `name`. */
@@ -39,7 +38,7 @@ export function removePlayer(players: Player[], name: string) {
   return players.filter((player) => player.name !== name);
 }
 
-/** The players with one round's score set for `name`. */
+/** The players with the score for one saved round changed for `name`. */
 export function setScore(
   players: Player[],
   name: string,
@@ -48,27 +47,22 @@ export function setScore(
 ): Player[] {
   return players.map((player) =>
     player.name === name
-      ? { ...player, rounds: { ...player.rounds, [round]: score } }
+      ? { ...player, scores: player.scores.with(round, score) }
       : player,
   );
 }
 
-/** The players with one round scored, from a map of name to score. */
-export function saveRound(
-  players: Player[],
-  round: number,
-  scores: Scores,
-): Player[] {
-  return players.reduce(
-    (saved, { name }) =>
-      setScore(saved, name, round, scores.get(name) as number),
-    players,
-  );
+/** The players with one more round scored, from a map of name to score. */
+export function saveRound(players: Player[], scores: Scores): Player[] {
+  return players.map((player) => ({
+    ...player,
+    scores: [...player.scores, scores.get(player.name) as number],
+  }));
 }
 
 /** The same players with every score cleared. */
 export function clearScores(players: Player[]): Player[] {
-  return players.map((player) => ({ ...player, rounds: {} }));
+  return players.map((player) => ({ ...player, scores: [] }));
 }
 
 function hasPlayer(players: Player[], name: string) {
@@ -76,6 +70,6 @@ function hasPlayer(players: Player[], name: string) {
 }
 
 /** Whether the player has a score in any round. */
-export function hasScores({ rounds }: Player) {
-  return Object.values(rounds).some(Number.isFinite);
+export function hasScores({ scores }: Player) {
+  return scores.length > 0;
 }

@@ -1,4 +1,5 @@
 import { html } from 'lit-html';
+import { ROUNDS } from '../../game/rounds.ts';
 import { biggestBlowUp, standings } from '../../game/standings.ts';
 import type { Player } from '../../game/types.ts';
 
@@ -15,6 +16,6 @@ export function winner(players: Player[]) {
       <p id="winner-name" class="title is-4 mb-1">${names.format(winners.map((w) => w.name))} ${verb}</p>
       <p id="winner-total">${winners[0].total} points</p>
     </div>
-    <p id="blow-up" class="has-text-centered">Biggest blow-up: ${name}, +${score} on double ${round}</p>
+    <p id="blow-up" class="has-text-centered">Biggest blow-up: ${name}, +${score} on double ${ROUNDS[round]}</p>
   </div>`;
 }

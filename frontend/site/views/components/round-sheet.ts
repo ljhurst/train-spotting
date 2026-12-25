@@ -3,11 +3,11 @@ import './round-sheet.css';
 import { html, nothing } from 'lit-html';
 import { ROUNDS, savedRounds } from '../../game/rounds.ts';
 
-/** Every saved score; `onPick` gets the index of the round tapped. */
+/** Every saved score; `onPick` gets the round tapped. */
 export function createRoundSheet({
   onPick,
 }: {
-  onPick: (index: number) => void;
+  onPick: (round: number) => void;
 }) {
   return {
     view({ players }: Game) {
@@ -31,12 +31,12 @@ export function createRoundSheet({
     return html`
       <tr><th></th>${players.map(({ name }) => html`<th>${name}</th>`)}</tr>
       ${ROUNDS.slice(0, saved).map(
-        (round, index) =>
-          html`<tr><th>${round}</th>${players.map(({ rounds }) => scoreCell(rounds[round], index))}</tr>`,
+        (domino, round) =>
+          html`<tr><th>${domino}</th>${players.map(({ scores }) => scoreCell(scores[round], round))}</tr>`,
       )}`;
   }
 
-  function scoreCell(score: number, index: number) {
-    return html`<td><button type="button" class="button is-ghost is-small" data-round=${index} @click=${() => onPick(index)}>${score}</button></td>`;
+  function scoreCell(score: number, round: number) {
+    return html`<td><button type="button" class="button is-ghost is-small" data-round=${round} @click=${() => onPick(round)}>${score}</button></td>`;
   }
 }

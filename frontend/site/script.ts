@@ -54,7 +54,7 @@ const bar = createRoundBar({
 });
 
 const sheet = createRoundSheet({
-  onPick: (index) => card.reveal(index),
+  onPick: (round) => card.reveal(round),
 });
 
 const ranking = createStandings({ selection });

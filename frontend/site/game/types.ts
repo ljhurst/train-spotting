@@ -1,10 +1,10 @@
 import type { TrainId } from '../trains.ts';
 
-/** `rounds` holds each scored round's points, keyed by the domino played. */
+/** `scores` holds the points for each saved round, in the order played. */
 export type Player = {
   name: string;
   color: TrainId;
-  rounds: Record<number, number>;
+  scores: number[];
 };
 
 export type Game = { started: boolean; players: Player[] };

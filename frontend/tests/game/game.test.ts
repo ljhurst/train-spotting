@@ -19,7 +19,7 @@ const scores = new Map([
   ['Ann', 3],
   ['Bob', 5],
 ]);
-const roundsOf = (game: Game) => game.players.map(({ rounds }) => rounds);
+const roundsOf = (game: Game) => game.players.map(({ scores }) => scores);
 
 describe('game', () => {
   it('needs two players to start', () => {
@@ -43,15 +43,15 @@ describe('game', () => {
     const game = playRound(playRound(both, scores), scores);
 
     expect(roundsOf(game)).toEqual([
-      { 12: 3, 11: 3 },
-      { 12: 5, 11: 5 },
+      [3, 3],
+      [5, 5],
     ]);
   });
 
   it('corrects one score', () => {
-    const game = correctScore(playRound(both, scores), 'Bob', 12, 0);
+    const game = correctScore(playRound(both, scores), 'Bob', 0, 0);
 
-    expect(roundsOf(game)).toEqual([{ 12: 3 }, { 12: 0 }]);
+    expect(roundsOf(game)).toEqual([[3], [0]]);
   });
 
   it('ends when the last player leaves', () => {
@@ -68,7 +68,23 @@ describe('game', () => {
 
     expect(phase(game)).toBe('setup');
     expect(game.players.map(({ name }) => name)).toEqual(['Ann', 'Bob']);
-    expect(roundsOf(game)).toEqual([{}, {}]);
+    expect(roundsOf(game)).toEqual([[], []]);
+  });
+
+  it('keeps every player with a score for each saved round', () => {
+    const lengths = (game: Game) => roundsOf(game).map((s) => s.length);
+    let game = playRound(playRound(start(both), scores), scores);
+
+    game = join(game, 'Cat', 'green');
+    expect(lengths(game)).toEqual([2, 2, 2]);
+
+    game = playRound(game, new Map([...scores, ['Cat', 1]]));
+    expect(lengths(game)).toEqual([3, 3, 3]);
+
+    game = leave(correctScore(game, 'Ann', 1, 9), 'Bob');
+    expect(lengths(game)).toEqual([3, 3]);
+
+    expect(lengths(reset(game, { keepPlayers: true }))).toEqual([0, 0]);
   });
 
   it('resets everything', () => {

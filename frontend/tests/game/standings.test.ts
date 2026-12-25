@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { biggestBlowUp, standings } from '../../site/game/standings.ts';
 import type { Player } from '../../site/game/types.ts';
 
-const player = (name: string, rounds: Player['rounds']): Player => ({
+const player = (name: string, scores: number[]): Player => ({
   name,
   color: 'red',
-  rounds,
+  scores,
 });
 
 describe('standings', () => {
   const players = [
-    player('Ann', { 12: 5, 11: 7 }),
-    player('Bob', { 12: 1, 11: 2 }),
-    player('Cat', { 12: 12, 11: 0 }),
+    player('Ann', [5, 7]),
+    player('Bob', [1, 2]),
+    player('Cat', [12, 0]),
   ];
 
   it('ranks lowest first, sharing a rank on equal totals', () => {
@@ -33,7 +33,7 @@ describe('standings', () => {
   it('finds the biggest score in a single round', () => {
     expect(biggestBlowUp(players)).toEqual({
       name: 'Cat',
-      round: 12,
+      round: 0,
       score: 12,
     });
   });

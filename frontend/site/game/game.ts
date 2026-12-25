@@ -6,7 +6,7 @@ import {
   saveRound,
   setScore,
 } from './players.ts';
-import { isFinished, ROUNDS, savedRounds } from './rounds.ts';
+import { isFinished } from './rounds.ts';
 import type { ClearChoice, Game, Phase, Scores } from './types.ts';
 
 /** Which part of the game this is: 'setup', 'play' or 'finished'. */
@@ -41,9 +41,7 @@ export function leave(game: Game, name: string): Game {
 
 /** Saves the round being played, from a map of name to score. */
 export function playRound(game: Game, scores: Scores): Game {
-  const round = ROUNDS[savedRounds(game.players)];
-
-  return { ...game, players: saveRound(game.players, round, scores) };
+  return { ...game, players: saveRound(game.players, scores) };
 }
 
 /** Changes one player's score in a round. */

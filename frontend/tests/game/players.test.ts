@@ -9,7 +9,7 @@ import {
 } from '../../site/game/players.ts';
 import type { Player } from '../../site/game/types.ts';
 
-const ann: Player = { name: 'Ann', color: 'red', rounds: { 12: 5 } };
+const ann: Player = { name: 'Ann', color: 'red', scores: [5] };
 const players: Player[] = [ann];
 Object.freeze(players);
 
@@ -27,7 +27,7 @@ describe('changing the players', () => {
   it('adds a player after the others, zero for saved rounds', () => {
     expect(addPlayer(players, 'Bob', 'blue')).toEqual([
       ann,
-      { name: 'Bob', color: 'blue', rounds: { 12: 0 } },
+      { name: 'Bob', color: 'blue', scores: [0] },
     ]);
   });
 
@@ -38,9 +38,9 @@ describe('changing the players', () => {
       ['Bob', 0],
     ]);
 
-    expect(saveRound(both, 11, scores).map((p) => p.rounds)).toEqual([
-      { 12: 5, 11: 3 },
-      { 12: 0, 11: 0 },
+    expect(saveRound(both, scores).map((p) => p.scores)).toEqual([
+      [5, 3],
+      [0, 0],
     ]);
   });
 
@@ -52,17 +52,18 @@ describe('changing the players', () => {
     expect(removePlayer(players, 'Ann')).toEqual([]);
   });
 
-  it('sets one round', () => {
-    expect(setScore(players, 'Ann', 11, 3)[0].rounds).toEqual({
-      12: 5,
-      11: 3,
-    });
-    expect(ann.rounds).toEqual({ 12: 5 });
+  it('changes a saved score', () => {
+    expect(setScore(players, 'Ann', 0, 3)[0].scores).toEqual([3]);
+    expect(ann.scores).toEqual([5]);
+  });
+
+  it('cannot score a round not yet saved', () => {
+    expect(() => setScore(players, 'Ann', 1, 3)).toThrow(RangeError);
   });
 
   it('clears scores but keeps the players', () => {
     expect(clearScores(players)).toEqual([
-      { name: 'Ann', color: 'red', rounds: {} },
+      { name: 'Ann', color: 'red', scores: [] },
     ]);
   });
 });

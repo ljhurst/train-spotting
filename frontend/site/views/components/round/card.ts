@@ -105,7 +105,7 @@ export function createRoundCard({
       redraw();
       return;
     }
-    onEdit(target.dataset.name as string, ROUNDS[round], Number(target.value));
+    onEdit(target.dataset.name as string, round, Number(target.value));
   }
 }
 

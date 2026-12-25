@@ -1,4 +1,4 @@
-import { ROUNDS, savedRounds, totalScore } from './rounds.ts';
+import { savedRounds, totalScore } from './rounds.ts';
 import type { Player } from './types.ts';
 
 export type Standing = Pick<Player, 'name' | 'color'> & {
@@ -12,13 +12,12 @@ export type Standing = Pick<Player, 'name' | 'color'> & {
  * in the latest saved round.
  */
 export function standings(players: Player[]): Standing[] {
-  const latest = ROUNDS[savedRounds(players) - 1];
   const sorted = players
-    .map(({ name, color, rounds }) => ({
+    .map(({ name, color, scores }) => ({
       name,
       color,
-      last: rounds[latest],
-      total: totalScore(rounds),
+      last: scores.at(-1) ?? 0,
+      total: totalScore(scores),
     }))
     .sort((a, b) => a.total - b.total);
 
@@ -30,8 +29,9 @@ export function standings(players: Player[]): Standing[] {
 
 /** The highest single score in a saved round, the earliest if several match. */
 export function biggestBlowUp(players: Player[]) {
-  const scores = ROUNDS.slice(0, savedRounds(players)).flatMap((round) =>
-    players.map(({ name, rounds }) => ({ name, round, score: rounds[round] })),
+  const rounds = Array.from({ length: savedRounds(players) }, (_, i) => i);
+  const scores = rounds.flatMap((round) =>
+    players.map((p) => ({ name: p.name, round, score: p.scores[round] })),
   );
   const [first, ...rest] = scores;
 

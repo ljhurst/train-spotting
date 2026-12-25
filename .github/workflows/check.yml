@@ -20,6 +20,6 @@ jobs:
     uses: ljhurst/stych/.github/workflows/test.yml@v1
     with:
       setup-command: npm ci
-      command: npm test
+      command: npm run typecheck && npm test
       working-directory: frontend
       node-version-file: frontend/.nvmrc

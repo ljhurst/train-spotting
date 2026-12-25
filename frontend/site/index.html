@@ -72,54 +72,54 @@
     </div>
 
     <div id="play-screen" hidden>
-    <section class="section pt-0">
-        <div id="round-entry" class="box round-card">
-            <div class="round-nav">
-                <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
-                <div class="has-text-centered">
-                    <img id="round-tile" class="round-tile" src="/assets/double-12.jpg" alt="double 12">
-                    <p id="round-number" class="is-size-7 mt-1"></p>
-                </div>
-                <button id="btn-next-round" type="button" class="button is-medium" aria-label="Next round">&rsaquo;</button>
-            </div>
-            <div id="round-scores"></div>
-        </div>
-
-        <div id="canvas-container">
-            <canvas id="canvas"></canvas>
-        </div>
-
-        <div class="container">
-            <details id="all-rounds" class="box">
-                <summary class="has-text-weight-bold">All rounds</summary>
-                <p class="is-size-7 mt-2">Tap a score to fix that round.</p>
-                <div class="table-container">
-                    <table id="round-sheet" class="table is-narrow is-striped"></table>
-                </div>
-            </details>
-            <div class="buttons is-right">
-                <button id="btn-download-results" type="button" class="button is-info">Download Results</button>
-            </div>
-        </div>
-
-        <div class="container">
-            <details id="game-options" class="box">
-                <summary class="has-text-weight-bold">Players and game options</summary>
-                <div id="options-slot" class="mt-4"></div>
-                <hr>
-                <div id="quit-link" class="has-text-centered">
-                    <button id="btn-quit" type="button" class="button is-ghost has-text-danger">Quit this game</button>
-                </div>
-                <div id="quit-confirm" class="notification is-danger is-light" hidden>
-                    <p class="mb-3">Quit and erase the scores? Players are kept.</p>
-                    <div class="buttons">
-                        <button id="btn-keep-playing" type="button" class="button">Keep playing</button>
-                        <button id="btn-erase" type="button" class="button is-danger">Erase scores</button>
+        <section class="section pt-0">
+            <div id="round-entry" class="box round-card">
+                <div class="round-nav">
+                    <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
+                    <div class="has-text-centered">
+                        <img id="round-tile" class="round-tile" src="/assets/double-12.jpg" alt="double 12">
+                        <p id="round-number" class="is-size-7 mt-1"></p>
                     </div>
+                    <button id="btn-next-round" type="button" class="button is-medium" aria-label="Next round">&rsaquo;</button>
                 </div>
-            </details>
-        </div>
-    </section>
+                <div id="round-scores"></div>
+            </div>
+
+            <div id="canvas-container">
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div class="container">
+                <details id="all-rounds" class="box">
+                    <summary class="has-text-weight-bold">All rounds</summary>
+                    <p class="is-size-7 mt-2">Tap a score to fix that round.</p>
+                    <div class="table-container">
+                        <table id="round-sheet" class="table is-narrow is-striped"></table>
+                    </div>
+                </details>
+                <div class="buttons is-right">
+                    <button id="btn-download-results" type="button" class="button is-info">Download Results</button>
+                </div>
+            </div>
+
+            <div class="container">
+                <details id="game-options" class="box">
+                    <summary class="has-text-weight-bold">Players and game options</summary>
+                    <div id="options-slot" class="mt-4"></div>
+                    <hr>
+                    <div id="quit-link" class="has-text-centered">
+                        <button id="btn-quit" type="button" class="button is-ghost has-text-danger">Quit this game</button>
+                    </div>
+                    <div id="quit-confirm" class="notification is-danger is-light" hidden>
+                        <p class="mb-3">Quit and erase the scores? Players are kept.</p>
+                        <div class="buttons">
+                            <button id="btn-keep-playing" type="button" class="button">Keep playing</button>
+                            <button id="btn-erase" type="button" class="button is-danger">Erase scores</button>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
         <div id="round-bar" class="bottom-bar">
             <button id="btn-save-round" type="button" class="button is-link is-medium"></button>
         </div>

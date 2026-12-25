@@ -151,8 +151,12 @@ export function createRoundEntry({ onSave, onEdit }) {
     const finished = saved === ROUNDS.length;
 
     bar.hidden = finished;
+    if (finished) {
+      return;
+    }
+
     if (round < saved) {
-      save.textContent = finished ? '' : `Back to double ${ROUNDS[saved]}`;
+      save.textContent = `Back to double ${ROUNDS[saved]}`;
       save.disabled = false;
       return;
     }

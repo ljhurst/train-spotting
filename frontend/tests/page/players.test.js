@@ -135,6 +135,15 @@ describe('a game', () => {
     expect(chart.data.datasets[0].borderColor).toBe('#b5b5b5');
   });
 
+  it('keeps players in the order added', async () => {
+    addPlayer('Ann');
+    addPlayer('2', 'blue');
+
+    await loadPage();
+
+    expect(playerNames()).toEqual(['Ann', '2']);
+  });
+
   it('forgets a removed player', async () => {
     addPlayer('Ann');
     addPlayer('Bob', 'blue');

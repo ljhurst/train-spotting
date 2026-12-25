@@ -1,7 +1,7 @@
 import { getPlayerNameError } from '../scores/players.js';
 
 /** Calls `onAdd` with a name and train color once both are valid. */
-export function createAddPlayerForm({ getScores, onAdd }) {
+export function createAddPlayerForm({ getPlayers, onAdd }) {
   const nameInput = document.getElementById('input-add-player');
   const colorSelect = document.getElementById('select-player-color');
 
@@ -13,7 +13,7 @@ export function createAddPlayerForm({ getScores, onAdd }) {
   document.getElementById('btn-add-player').addEventListener('click', () => {
     const name = nameInput.value.trim();
 
-    const nameError = getPlayerNameError(name, getScores());
+    const nameError = getPlayerNameError(name, getPlayers());
     nameInput.setCustomValidity(nameError);
     if (nameError) {
       nameInput.reportValidity();

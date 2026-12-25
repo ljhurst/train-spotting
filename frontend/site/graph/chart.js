@@ -33,19 +33,19 @@ const COLORS = {
   white: '#b5b5b5',
 };
 
-/** A running-total line per player, redrawn from the scores given to `show`. */
+/** A running-total line per player, redrawn from the players given to `show`. */
 export function createGraph(canvas) {
   const chart = new Chart(canvas.getContext('2d'), chartConfig());
 
   return {
-    show(scores) {
+    show(players) {
       const { datasets } = chart.data;
       // Reusing a player's dataset keeps a line hidden from the legend hidden.
-      chart.data.datasets = Object.entries(scores).map(([name, player]) => {
+      chart.data.datasets = players.map(({ name, color, rounds }) => {
         const dataset =
           datasets.find(({ label }) => label === name) ??
-          createDataset(name, player.color);
-        dataset.data = runningTotals(player.rounds);
+          createDataset(name, color);
+        dataset.data = runningTotals(rounds);
         return dataset;
       });
       chart.update();

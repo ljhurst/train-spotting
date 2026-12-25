@@ -7,50 +7,46 @@ import {
   setScore,
 } from '../../site/scores/players.js';
 
-describe('getPlayerNameError', () => {
-  const scores = { Ann: {} };
+const ann = { name: 'Ann', color: 'red', rounds: { 12: 5 } };
+const players = Object.freeze([ann]);
 
+describe('getPlayerNameError', () => {
   it.each([
     ['', 'Enter a player name'],
     ['Ann', 'That player is already in the game'],
     ['Bob', ''],
-    ['constructor', ''],
   ])('for "%s" returns "%s"', (name, error) => {
-    expect(getPlayerNameError(name, scores)).toBe(error);
+    expect(getPlayerNameError(name, players)).toBe(error);
   });
 });
 
 describe('changing the players', () => {
-  const ann = { color: 'red', rounds: { 13: 0, 12: 5 } };
-  const scores = Object.freeze({ Ann: ann });
-
-  it('adds a player unscored', () => {
-    expect(addPlayer(scores, 'Bob', 'blue')).toEqual({
-      Ann: ann,
-      Bob: { color: 'blue', rounds: { 13: 0 } },
-    });
+  it('adds a player unscored, after the others', () => {
+    expect(addPlayer(players, 'Bob', 'blue')).toEqual([
+      ann,
+      { name: 'Bob', color: 'blue', rounds: {} },
+    ]);
   });
 
   it('leaves a player already in the game as is', () => {
-    expect(addPlayer(scores, 'Ann', 'blue')).toEqual({ Ann: ann });
+    expect(addPlayer(players, 'Ann', 'blue')).toEqual([ann]);
   });
 
   it('removes a player', () => {
-    expect(removePlayer(scores, 'Ann')).toEqual({});
+    expect(removePlayer(players, 'Ann')).toEqual([]);
   });
 
   it('sets one round', () => {
-    expect(setScore(scores, 'Ann', 11, 3).Ann.rounds).toEqual({
-      13: 0,
+    expect(setScore(players, 'Ann', 11, 3)[0].rounds).toEqual({
       12: 5,
       11: 3,
     });
-    expect(ann.rounds).toEqual({ 13: 0, 12: 5 });
+    expect(ann.rounds).toEqual({ 12: 5 });
   });
 
   it('clears scores but keeps the players', () => {
-    expect(clearScores(scores)).toEqual({
-      Ann: { color: 'red', rounds: { 13: 0 } },
-    });
+    expect(clearScores(players)).toEqual([
+      { name: 'Ann', color: 'red', rounds: {} },
+    ]);
   });
 });

@@ -7,6 +7,11 @@
   display: block;
 }
 
+/* The browser does not pass box sizing through a `details` to what is in it. */
+details > * {
+  box-sizing: border-box;
+}
+
 .swatches {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 64px));
@@ -161,6 +166,14 @@
 
 .bottom-bar .confirm-buttons .button {
   width: auto;
+}
+
+/* The tint reaches past the row without moving what is in it. */
+.player-row.is-confirming {
+  margin: 0 -8px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  background: var(--bulma-danger-soft);
 }
 
 /* Stacked, Cancel goes to the bottom, under the thumb that asked. */

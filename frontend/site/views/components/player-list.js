@@ -1,6 +1,7 @@
-import { html } from 'lit-html';
+import { html, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { hasScores } from '../../game/players.js';
+import { confirmButtons } from './confirm-buttons.js';
 import { playerLine } from './player-line.js';
 
 /**
@@ -16,8 +17,7 @@ export function createPlayerList({ onRemove, redraw }) {
         <div id="player-list">${repeat(
           players,
           ({ name }) => name,
-          (player) =>
-            player.name === confirming ? confirmation(player) : row(player),
+          row,
         )}</div>`;
     },
 
@@ -38,22 +38,37 @@ export function createPlayerList({ onRemove, redraw }) {
 
   function row(player) {
     const { name, color } = player;
-    const onClick = () => (hasScores(player) ? ask(name) : remove(name));
+    const asking = name === confirming;
 
-    return html`<div class="player-row player-line py-2">${playerLine({
-      color,
-      name: html`<span class="player-name has-text-weight-semibold">${name}</span>`,
-      trailing: html`<button type="button" class="button is-danger is-outlined" data-action="remove" data-name=${name} aria-label="Remove ${name}" @click=${onClick}>&times;</button>`,
-    })}</div>`;
+    return html`<div class="player-row player-line py-2 ${asking ? 'is-confirming' : ''}" data-name=${asking ? name : nothing}>${playerLine(
+      {
+        color,
+        name: html`<span class="player-name has-text-weight-semibold">${name}</span>`,
+        trailing: asking ? confirmation(name) : removeButton(player),
+      },
+    )}</div>`;
   }
 
-  function confirmation({ name }) {
-    return html`<div class="notification is-danger is-light mb-2">
-      <p class="mb-3">Remove ${name} and their scores?</p>
-      <div class="buttons">
-        <button type="button" class="button" data-action="keep" data-name=${name} @click=${() => ask(null)}>Keep</button>
-        <button type="button" class="button is-danger" data-action="confirm" data-name=${name} @click=${() => remove(name)}>Remove</button>
-      </div>
-    </div>`;
+  function removeButton(player) {
+    const { name } = player;
+    const onClick = () => (hasScores(player) ? ask(name) : remove(name));
+
+    return html`<button type="button" class="button is-danger is-outlined" data-action="remove" data-name=${name} aria-label="Remove ${name}" @click=${onClick}>&times;</button>`;
+  }
+
+  // Takes the place of the × so the rest of the row stays where it was.
+  function confirmation(name) {
+    return confirmButtons({
+      layout: 'is-flex-wrap-nowrap mb-0',
+      choices: [
+        {
+          value: 'remove',
+          label: 'Remove',
+          description: `Remove ${name}`,
+          style: 'is-danger',
+        },
+      ],
+      onChoose: (choice) => (choice === 'remove' ? remove(name) : ask(null)),
+    });
   }
 }

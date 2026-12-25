@@ -16,6 +16,8 @@ class ChartStub {
     chart = this;
   }
 
+  static register() {}
+
   update() {}
 }
 
@@ -26,9 +28,18 @@ export async function loadPage() {
     'text/html',
   ).body.innerHTML;
 
-  vi.stubGlobal('Chart', ChartStub);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
 
   vi.resetModules();
+  vi.doMock('chart.js', () => ({
+    Chart: ChartStub,
+    CategoryScale: {},
+    Legend: {},
+    LinearScale: {},
+    LineController: {},
+    LineElement: {},
+    PointElement: {},
+    Tooltip: {},
+  }));
   await import('../../site/script.js');
 }

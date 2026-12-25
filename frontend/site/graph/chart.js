@@ -1,6 +1,24 @@
-/* globals Chart */
-
+import {
+  CategoryScale,
+  Chart,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from 'chart.js';
 import { ROUNDS, runningTotals } from '../scores/rounds.js';
+
+Chart.register(
+  CategoryScale,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  Tooltip,
+);
 
 const COLORS = {
   red: '#df4933',
@@ -11,7 +29,8 @@ const COLORS = {
   purple: '#800080',
   brown: '#8b4513',
   pink: '#ff1493',
-  white: '#ffffff',
+  // Gray, so the line shows on a light background.
+  white: '#b5b5b5',
 };
 
 /** A running-total line per player, redrawn from the scores given to `show`. */
@@ -42,7 +61,7 @@ function createDataset(name, colorName) {
     borderColor: color,
     fill: false,
     label: name,
-    lineTension: 0,
+    tension: 0,
   };
 }
 
@@ -54,20 +73,16 @@ function chartConfig() {
       datasets: [],
     },
     options: {
-      responsive: true,
-      tooltips: {
-        mode: 'index',
-        intersect: false,
-        itemSort: (a, b) => (a.yLabel < b.yLabel ? -1 : 1),
+      maintainAspectRatio: false,
+      hover: { mode: 'nearest', intersect: true },
+      plugins: {
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          itemSort: (a, b) => a.parsed.y - b.parsed.y,
+        },
       },
-      hover: {
-        mode: 'nearest',
-        intersect: true,
-      },
-      scales: {
-        xAxes: [{ display: true }],
-        yAxes: [{ display: true, ticks: { beginAtZero: true } }],
-      },
+      scales: { y: { beginAtZero: true } },
     },
   };
 }

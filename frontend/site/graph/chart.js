@@ -9,6 +9,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import { ROUNDS, runningTotals } from '../scores/rounds.js';
+import { trainColor } from '../trains.js';
 
 Chart.register(
   CategoryScale,
@@ -19,19 +20,6 @@ Chart.register(
   PointElement,
   Tooltip,
 );
-
-const COLORS = {
-  red: '#df4933',
-  orange: '#ff8c00',
-  yellow: '#fdd949',
-  green: '#008000',
-  blue: '#4169e1',
-  purple: '#800080',
-  brown: '#8b4513',
-  pink: '#ff1493',
-  // Gray, so the line shows on a light background.
-  white: '#b5b5b5',
-};
 
 /** A running-total line per player, redrawn from the players given to `show`. */
 export function createGraph(canvas) {
@@ -54,7 +42,7 @@ export function createGraph(canvas) {
 }
 
 function createDataset(name, colorName) {
-  const color = COLORS[colorName];
+  const color = trainColor(colorName);
 
   return {
     backgroundColor: color,

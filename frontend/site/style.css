@@ -21,3 +21,95 @@
   min-width: 50px;
   border-radius: 5px;
 }
+
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: Bulma's display classes would otherwise show hidden elements. */
+  display: none !important;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 64px));
+  gap: 14px;
+}
+
+.swatch {
+  position: relative;
+  cursor: pointer;
+}
+
+.swatch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch img {
+  display: block;
+  width: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.swatch input:checked + img {
+  box-shadow: 0 0 0 4px var(--bulma-link);
+}
+
+.swatch input:focus-visible + img {
+  outline: 2px solid var(--bulma-link);
+  outline-offset: 6px;
+}
+
+.swatch:has(input:checked)::after {
+  content: "\2713";
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bulma-link);
+  color: #fff;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+.swatch:has(input:disabled) {
+  opacity: 0.2;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#options-slot .box {
+  padding: 0;
+  box-shadow: none;
+}
+
+.bottom-bar {
+  position: sticky;
+  z-index: 10;
+  bottom: 0;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--bulma-border);
+  background: var(--bulma-scheme-main);
+  text-align: center;
+}
+
+.bottom-bar .button {
+  width: 100%;
+  max-width: 400px;
+}

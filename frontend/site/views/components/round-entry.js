@@ -1,3 +1,4 @@
+import './round-entry.css';
 import { html, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { phase } from '../../game/game.js';

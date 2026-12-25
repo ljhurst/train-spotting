@@ -1,0 +1,27 @@
+#canvas-container {
+  position: relative;
+  height: clamp(340px, 33vw, 600px);
+}
+
+#canvas {
+  display: block;
+}
+
+/* Beside another card, the graph takes whatever height that one needs. */
+@media (min-width: 1024px) {
+  #graph-column > .box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #canvas-container {
+    flex: 1;
+    height: auto;
+    min-height: 420px;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    inset: 0;
+  }
+}

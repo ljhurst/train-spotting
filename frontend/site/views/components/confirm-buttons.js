@@ -1,3 +1,4 @@
+import './confirm-buttons.css';
 import { html, nothing } from 'lit-html';
 
 /**

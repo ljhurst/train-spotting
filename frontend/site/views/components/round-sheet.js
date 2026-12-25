@@ -1,3 +1,4 @@
+import './round-sheet.css';
 import { html, nothing } from 'lit-html';
 import { ROUNDS, savedRounds } from '../../game/rounds.js';
 
@@ -14,7 +15,7 @@ export function createRoundSheet({ onPick }) {
         <summary class="has-text-weight-bold">All rounds</summary>
         <p class="is-size-7 mt-2">Tap a score to fix that round.</p>
         <div class="table-container">
-          <table id="round-sheet" class="table is-narrow is-striped">${rows(players, saved)}</table>
+          <table id="round-sheet" class="table is-narrow">${rows(players, saved)}</table>
         </div>
       </details>`;
     },

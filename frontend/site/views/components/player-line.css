@@ -1,0 +1,28 @@
+.player-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.player-name[aria-pressed="true"] {
+  text-decoration: underline;
+}
+
+.standing-rank {
+  width: 1.5em;
+  text-align: center;
+}
+
+.standing-total,
+.round-row .standing-last {
+  min-width: 2.5em;
+  text-align: right;
+}

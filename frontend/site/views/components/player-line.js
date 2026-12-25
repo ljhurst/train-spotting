@@ -1,3 +1,4 @@
+import './player-line.css';
 import { html, nothing } from 'lit-html';
 import { trainImage } from '../../trains.js';
 

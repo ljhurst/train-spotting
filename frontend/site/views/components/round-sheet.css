@@ -1,0 +1,5 @@
+#round-sheet th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--bulma-scheme-main);
+}

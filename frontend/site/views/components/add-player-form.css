@@ -1,0 +1,52 @@
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 64px));
+  gap: 14px;
+}
+
+.swatch {
+  position: relative;
+  cursor: pointer;
+}
+
+.swatch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch img {
+  display: block;
+  width: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.swatch input:checked + img {
+  box-shadow: 0 0 0 4px var(--bulma-link);
+}
+
+.swatch input:focus-visible + img {
+  outline: 2px solid var(--bulma-link);
+  outline-offset: 6px;
+}
+
+.swatch:has(input:checked)::after {
+  content: "\2713";
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bulma-link);
+  color: #fff;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+.swatch:has(input:disabled) {
+  opacity: 0.2;
+}

@@ -1,0 +1,10 @@
+.standing-row {
+  width: 100%;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: var(--row-radius);
+}
+
+.standing-row[aria-pressed="true"] {
+  border-color: var(--bulma-link);
+}

@@ -16,7 +16,7 @@ export function scorecardRow({
 }) {
   const id = `score-${position}`;
   const nameCell = standing
-    ? html`<button type="button" tabindex="-1" class="player-name has-text-weight-semibold" data-pick=${name} aria-pressed=${String(name === picked)} @click=${() => onPickName(name)}>${name}</button>`
+    ? html`<button type="button" tabindex="-1" class="player-name is-plain has-text-weight-semibold" data-pick=${name} aria-pressed=${String(name === picked)} @click=${() => onPickName(name)}>${name}</button>`
     : html`<label class="player-name has-text-weight-semibold" for=${id}>${name}</label>`;
   const stats = standing
     ? html`

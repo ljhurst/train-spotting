@@ -7,8 +7,8 @@ beforeEach(() => {
 });
 
 describe('session storage', () => {
-  it('has no players before anything is saved', () => {
-    expect(getGame()).toEqual({ players: [] });
+  it('is an unstarted, empty game before anything is saved', () => {
+    expect(getGame()).toEqual({ started: false, players: [] });
   });
 
   it('keeps the saved shape under one key', () => {

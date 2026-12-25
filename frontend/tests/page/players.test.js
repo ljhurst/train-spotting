@@ -60,17 +60,107 @@ describe('adding a player', () => {
     addPlayer('Ann', '');
 
     expect(playerNames()).toEqual([]);
-    expect(colorSelect().validationMessage).toBe('Pick a train color');
+    expect(trainRadios()[0].validationMessage).toBe('Pick a train color');
     expect(nameInput().value).toBe('Ann');
   });
 });
 
+describe('setting up', () => {
+  it('needs two players to start', () => {
+    addPlayer('Ann');
+    play();
+
+    expect(screen()).toBe('setup');
+
+    addPlayer('Bob', 'blue');
+    play();
+
+    expect(screen()).toBe('play');
+  });
+
+  it('stays in play through scoring and a reload', async () => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+    enterScore('Ann', 12, 5);
+
+    await loadPage();
+
+    expect(screen()).toBe('play');
+  });
+
+  it('returns to setup once the last player is removed', () => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+    removePlayer('Ann');
+    removePlayer('Bob');
+
+    expect(screen()).toBe('setup');
+  });
+
+  it('disables a taken train until its player is removed', () => {
+    const red = () => trainRadios()[0];
+    addPlayer('Ann', 'red');
+
+    expect(red().disabled).toBe(true);
+
+    removePlayer('Ann');
+
+    expect(red().disabled).toBe(false);
+  });
+});
+
+describe('removing a player with scores', () => {
+  beforeEach(() => {
+    addPlayer('Ann');
+    enterScore('Ann', 12, 5);
+    listButton('remove', 'Ann').click();
+  });
+
+  it('asks first', () => {
+    expect(playerNames()).toEqual(['Ann']);
+  });
+
+  it('can be called off', () => {
+    listButton('keep', 'Ann').click();
+
+    expect(playerNames()).toEqual(['Ann']);
+    expect(listButton('confirm', 'Ann')).toBeUndefined();
+  });
+});
+
+describe('quitting', () => {
+  beforeEach(() => {
+    addPlayer('Ann');
+    addPlayer('Bob', 'blue');
+    play();
+    enterScore('Ann', 12, 5);
+    document.getElementById('btn-quit').click();
+  });
+
+  it('changes nothing on Keep playing', () => {
+    document.getElementById('btn-keep-playing').click();
+
+    expect(screen()).toBe('play');
+    expect(scoreInput('Ann', 12).value).toBe('5');
+  });
+
+  it('erases scores, keeps players and returns to setup', () => {
+    document.getElementById('btn-erase').click();
+
+    expect(screen()).toBe('setup');
+    expect(playerNames()).toEqual(['Ann', 'Bob']);
+    expect(chartLines()).toEqual({ Ann: [0], Bob: [0] });
+  });
+});
+
 describe('a game', () => {
-  it('keeps the starting point on New Game', () => {
+  it('keeps the starting point after quitting', () => {
     addPlayer('Ann');
     enterScore('Ann', 12, 7);
 
-    document.getElementById('btn-new-game').click();
+    quitGame();
 
     expect(chartLines()).toEqual({ Ann: [0] });
 
@@ -198,13 +288,15 @@ function nameInput() {
   return document.getElementById('input-add-player');
 }
 
-function colorSelect() {
-  return document.getElementById('select-player-color');
+function trainRadios() {
+  return [...document.querySelectorAll('input[name="train"]')];
 }
 
 function addPlayer(name, color = 'red') {
   nameInput().value = name;
-  colorSelect().value = color;
+  for (const radio of trainRadios()) {
+    radio.checked = radio.value === color;
+  }
   document.getElementById('btn-add-player').click();
 }
 
@@ -233,8 +325,28 @@ function enterScore(name, round, score) {
   enter(scoreInput(name, round), String(score));
 }
 
+function listButton(action, name) {
+  return [...document.querySelectorAll(`[data-action="${action}"]`)].find(
+    (button) => button.dataset.name === name,
+  );
+}
+
 function removePlayer(name) {
-  playerRow(name).querySelector('button').click();
+  listButton('remove', name).click();
+  listButton('confirm', name)?.click();
+}
+
+function play() {
+  document.getElementById('btn-play').click();
+}
+
+function quitGame() {
+  document.getElementById('btn-quit').click();
+  document.getElementById('btn-erase').click();
+}
+
+function screen() {
+  return document.getElementById('play-screen').hidden ? 'setup' : 'play';
 }
 
 function chartLines() {

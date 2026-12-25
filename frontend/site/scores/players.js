@@ -42,3 +42,7 @@ export function clearScores(players) {
 function hasPlayer(players, name) {
   return players.some((player) => player.name === name);
 }
+
+export function hasScores({ rounds }) {
+  return Object.values(rounds).some(Number.isFinite);
+}

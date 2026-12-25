@@ -8,21 +8,32 @@ import {
   saveRound,
   setScore,
 } from './scores/players.js';
+import { isFinished } from './scores/rounds.js';
 import { getGame, saveGame } from './storage/session.js';
 import { createAddPlayerForm } from './views/add-player-form.js';
+import { createFinalResults } from './views/final-results.js';
 import { createGameOptions } from './views/game-options.js';
 import { createPlayerList } from './views/player-list.js';
 import { createRoundEntry } from './views/round-entry.js';
 import { createRoundSheet } from './views/round-sheet.js';
-import { showScreen } from './views/screens.js';
+import { revealRound, showScreen } from './views/screens.js';
+import { createStandings } from './views/standings.js';
 
 document.getElementById('app-version').textContent = `v${version}`;
 
 const graph = createGraph(document.getElementById('canvas'));
 
 const entry = createRoundEntry({
-  onSave: (round, scores) =>
-    commit({ players: saveRound(getPlayers(), round, scores) }),
+  onSave: (round, scores) => {
+    commit({ players: saveRound(getPlayers(), round, scores) });
+    if (isFinished(getPlayers())) {
+      window.scrollTo(0, 0);
+    } else {
+      document
+        .getElementById('standings')
+        .scrollIntoView({ behavior: 'smooth' });
+    }
+  },
   onEdit: (name, round, score) =>
     commit({ players: setScore(getPlayers(), name, round, score) }),
 });
@@ -30,9 +41,11 @@ const entry = createRoundEntry({
 const sheet = createRoundSheet({
   onPick: (index) => {
     entry.goTo(index);
-    document.getElementById('round-entry').scrollIntoView();
+    revealRound();
   },
 });
+
+const ranking = createStandings({ onPick: (name) => graph.highlight(name) });
 
 const form = createAddPlayerForm({
   getPlayers,
@@ -44,28 +57,32 @@ const list = createPlayerList({
   onRemove: (name) => commit({ players: removePlayer(getPlayers(), name) }),
 });
 
-createGameOptions({
-  onQuit: () => {
-    entry.reset();
-    list.reset();
-    commit({ started: false, players: clearScores(getPlayers()) });
-    window.scrollTo(0, 0);
-  },
+const results = createFinalResults({
+  onDownload: () => downloadResults(getPlayers()),
+  onNewGame: startOver,
 });
+
+createGameOptions({ onQuit: startOver });
 
 document.getElementById('btn-play').addEventListener('click', () => {
   commit({ started: true });
   window.scrollTo(0, 0);
 });
 
-document
-  .getElementById('btn-download-results')
-  .addEventListener('click', () => downloadResults(getPlayers()));
-
 render(getGame());
 
 function getPlayers() {
   return getGame().players;
+}
+
+function startOver({ keepPlayers }) {
+  entry.reset();
+  list.reset();
+  ranking.reset();
+  results.reset();
+  const players = keepPlayers ? clearScores(getPlayers()) : [];
+  commit({ started: false, players });
+  window.scrollTo(0, 0);
 }
 
 function commit(changes) {
@@ -83,5 +100,7 @@ function render(game) {
   form.show(game.players);
   entry.show(game.players);
   sheet.show(game.players);
+  ranking.show(game.players);
+  results.show(game.players);
   showScreen(game);
 }

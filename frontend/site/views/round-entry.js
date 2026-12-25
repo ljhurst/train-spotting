@@ -1,4 +1,4 @@
-import { ROUNDS, savedRounds } from '../scores/rounds.js';
+import { isFinished, ROUNDS, savedRounds } from '../scores/rounds.js';
 import { trainImage } from '../trains.js';
 
 /**
@@ -155,7 +155,7 @@ export function createRoundEntry({ onSave, onEdit }) {
   function updateBar() {
     const saved = savedRounds(players);
     const round = index();
-    const finished = saved === ROUNDS.length;
+    const finished = isFinished(players);
 
     bar.hidden = finished;
     if (finished) {

@@ -24,6 +24,11 @@ export function totalScore(rounds) {
   return Object.values(rounds).reduce((acc, val) => acc + val, 0);
 }
 
+/** Whether every player has a score for every round. */
+export function isFinished(players) {
+  return savedRounds(players) === ROUNDS.length;
+}
+
 /** How many rounds, from the first, have a score for every player. */
 export function savedRounds(players) {
   if (players.length === 0) {

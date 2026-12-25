@@ -73,15 +73,15 @@
 
     <div id="play-screen" hidden>
         <section class="section pt-0">
-            <div id="winner" hidden>
+            <div id="winner" class="block" hidden>
                 <div class="notification is-success has-text-centered round-card">
                     <p id="winner-name" class="title is-4 mb-1"></p>
                     <p id="winner-total"></p>
                 </div>
-                <p id="blow-up" class="has-text-centered mb-4"></p>
+                <p id="blow-up" class="has-text-centered"></p>
             </div>
 
-            <div id="round-slot">
+            <div id="round-slot" class="block">
                 <div id="round-entry" class="box round-card">
                     <div class="round-nav">
                         <button id="btn-previous-round" type="button" class="button is-medium" aria-label="Previous round">&lsaquo;</button>
@@ -95,7 +95,7 @@
                 </div>
             </div>
 
-            <div id="standings-before">
+            <div id="standings-before" class="block">
                 <div id="standings" class="box round-card" hidden>
                     <h2 class="title is-5 mb-2">Standings</h2>
                     <p class="is-size-7 mb-2">Lowest wins. Tap a player to highlight their line.</p>
@@ -103,13 +103,16 @@
                 </div>
             </div>
 
-            <div id="canvas-container">
-                <canvas id="canvas"></canvas>
+            <div class="box">
+                <h2 class="title is-5 mb-2">The race</h2>
+                <div id="canvas-container">
+                    <canvas id="canvas"></canvas>
+                </div>
             </div>
 
-            <div id="standings-after" class="mt-5"></div>
+            <div id="standings-after" class="block"></div>
 
-            <div class="container mt-5">
+            <div class="container">
                 <details id="all-rounds" class="box">
                     <summary class="has-text-weight-bold">All rounds</summary>
                     <p class="is-size-7 mt-2">Tap a score to fix that round.</p>

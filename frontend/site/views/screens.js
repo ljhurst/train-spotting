@@ -1,11 +1,11 @@
-import { ROUNDS, savedRounds } from '../scores/rounds.js';
+import { isFinished } from '../scores/rounds.js';
 
 /**
  * Shows setup, play or the final results, carrying the panels they share to
  * wherever each screen wants them.
  */
 export function showScreen(game) {
-  const finished = isFinished(game);
+  const finished = game.started && isFinished(game.players);
 
   move('players-panel', game.started ? 'options-slot' : 'setup-slot');
   move('round-entry', finished ? 'fix-slot' : 'round-slot');
@@ -21,10 +21,6 @@ export function showScreen(game) {
   const fix = document.getElementById('fix-score');
   fix.hidden = !finished;
   fix.open &&= finished;
-}
-
-export function isFinished({ started, players }) {
-  return started && savedRounds(players) === ROUNDS.length;
 }
 
 /** Scrolls to the round card, opening the section around it if there is one. */

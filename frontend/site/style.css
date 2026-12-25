@@ -1,8 +1,6 @@
 #canvas-container {
   position: relative;
   height: clamp(340px, 33vw, 600px);
-  margin: auto;
-  width: 95%;
 }
 
 #canvas {

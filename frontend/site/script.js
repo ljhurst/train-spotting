@@ -8,6 +8,7 @@ import {
   saveRound,
   setScore,
 } from './scores/players.js';
+import { isFinished } from './scores/rounds.js';
 import { getGame, saveGame } from './storage/session.js';
 import { createAddPlayerForm } from './views/add-player-form.js';
 import { createFinalResults } from './views/final-results.js';
@@ -15,7 +16,7 @@ import { createGameOptions } from './views/game-options.js';
 import { createPlayerList } from './views/player-list.js';
 import { createRoundEntry } from './views/round-entry.js';
 import { createRoundSheet } from './views/round-sheet.js';
-import { isFinished, revealRound, showScreen } from './views/screens.js';
+import { revealRound, showScreen } from './views/screens.js';
 import { createStandings } from './views/standings.js';
 
 document.getElementById('app-version').textContent = `v${version}`;
@@ -25,7 +26,7 @@ const graph = createGraph(document.getElementById('canvas'));
 const entry = createRoundEntry({
   onSave: (round, scores) => {
     commit({ players: saveRound(getPlayers(), round, scores) });
-    if (isFinished(getGame())) {
+    if (isFinished(getPlayers())) {
       window.scrollTo(0, 0);
     } else {
       document

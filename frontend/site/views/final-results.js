@@ -1,4 +1,4 @@
-import { ROUNDS, savedRounds } from '../scores/rounds.js';
+import { isFinished } from '../scores/rounds.js';
 import { biggestBlowUp, standings } from '../scores/standings.js';
 
 const names = new Intl.ListFormat('en-GB', { type: 'conjunction' });
@@ -21,7 +21,7 @@ export function createFinalResults({ onDownload, onNewGame }) {
 
   return {
     show(players) {
-      if (savedRounds(players) < ROUNDS.length) {
+      if (!isFinished(players)) {
         return;
       }
 

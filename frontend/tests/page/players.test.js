@@ -121,7 +121,7 @@ describe('removing a player with scores', () => {
     addPlayer('Bob', 'blue');
     play();
     saveRound({ Ann: 5, Bob: 2 });
-    listButton('remove', 'Ann').click();
+    removeButton('Ann').click();
   });
 
   it('asks first', () => {
@@ -129,10 +129,10 @@ describe('removing a player with scores', () => {
   });
 
   it('can be called off', () => {
-    listButton('keep', 'Ann').click();
+    removalChoice('Ann', 'cancel').click();
 
     expect(playerNames()).toEqual(['Ann', 'Bob']);
-    expect(listButton('confirm', 'Ann')).toBeUndefined();
+    expect(removalChoice('Ann', 'remove')).toBeNull();
   });
 });
 
@@ -571,12 +571,6 @@ describe('a game', () => {
   });
 
   it('downloads each player with their total', () => {
-    let download;
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
-      function () {
-        download = this.href;
-      },
-    );
     addPlayer('Ann');
     addPlayer('Bob', 'blue');
     play();
@@ -584,9 +578,11 @@ describe('a game', () => {
       saveRound({ Ann: round === 0 ? 8 : 0, Bob: 1 });
     }
 
-    document.getElementById('btn-download-results').click();
+    const link = document.getElementById('btn-download-results');
+    link.click();
 
-    const results = JSON.parse(decodeURIComponent(download.split(',')[1]));
+    const results = JSON.parse(decodeURIComponent(link.href.split(',')[1]));
+    expect(link.download).toBe('trains-results.json');
     expect(results.game).toEqual({ downloaded_at: expect.any(Number) });
     expect(results.scores).toMatchObject([
       { player: 'Ann', color: 'red', total: 8 },
@@ -612,8 +608,8 @@ function addPlayer(name, color = 'red') {
 }
 
 function playerNames() {
-  const buttons = document.querySelectorAll('#player-list [data-action]');
-  return [...new Set([...buttons].map((button) => button.dataset.name))];
+  const rows = document.querySelectorAll('#player-list [data-name]');
+  return [...new Set([...rows].map((row) => row.dataset.name))];
 }
 
 function scoreInput(name) {
@@ -663,15 +659,22 @@ function sheetScores() {
 function pickRound(index) {
   document.querySelector(`#round-sheet [data-round="${index}"]`).click();
 }
-function listButton(action, name) {
-  return [...document.querySelectorAll(`[data-action="${action}"]`)].find(
+function removeButton(name) {
+  return [...document.querySelectorAll('[data-action="remove"]')].find(
     (button) => button.dataset.name === name,
   );
 }
 
+function removalChoice(name, choice) {
+  const row = [
+    ...document.querySelectorAll('#player-list div[data-name]'),
+  ].find((element) => element.dataset.name === name);
+  return row?.querySelector(`[data-choice="${choice}"]`) ?? null;
+}
+
 function removePlayer(name) {
-  listButton('remove', name).click();
-  listButton('confirm', name)?.click();
+  removeButton(name).click();
+  removalChoice(name, 'remove')?.click();
 }
 
 function play() {
@@ -684,7 +687,7 @@ function quitGame() {
 }
 
 function choose(confirmation, choice) {
-  document.querySelector(`#${confirmation} [data-clear="${choice}"]`).click();
+  document.querySelector(`#${confirmation} [data-choice="${choice}"]`).click();
 }
 
 function screen() {

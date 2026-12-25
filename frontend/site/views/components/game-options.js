@@ -1,17 +1,9 @@
 import { html } from 'lit-html';
-import { clearChoice } from './clear-choices.js';
+import { confirmButtons } from './confirm-buttons.js';
 
 /** The collapsed section holding the players and, behind a confirmation, quitting. */
 export function createGameOptions({ onQuit, redraw }) {
   let asking = false;
-
-  const onChoice = clearChoice({
-    onCancel: () => ask(false),
-    onClear: (choice) => {
-      asking = false;
-      onQuit(choice);
-    },
-  });
 
   return {
     view(panel) {
@@ -36,10 +28,25 @@ export function createGameOptions({ onQuit, redraw }) {
   }
 
   function confirmation() {
-    return html`<div id="quit-confirm" class="buttons is-centered confirm-buttons" @click=${onChoice}>
-      <button type="button" class="button" data-clear="cancel">Cancel</button>
-      <button type="button" class="button is-danger is-outlined" data-clear="everything">Clear everything</button>
-      <button type="button" class="button is-danger" data-clear="scores">Clear scores</button>
-    </div>`;
+    return html`<div id="quit-confirm">${confirmButtons({
+      choices: [
+        {
+          value: 'everything',
+          label: 'Clear everything',
+          style: 'is-danger is-outlined',
+        },
+        { value: 'scores', label: 'Clear scores', style: 'is-danger' },
+      ],
+      onChoose: choose,
+    })}</div>`;
+  }
+
+  function choose(choice) {
+    if (choice === 'cancel') {
+      ask(false);
+    } else {
+      asking = false;
+      onQuit({ keepPlayers: choice === 'scores' });
+    }
   }
 }

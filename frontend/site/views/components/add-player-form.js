@@ -24,7 +24,7 @@ export function createAddPlayerForm({ getPlayers, onAdd }) {
             ${TRAINS.map(({ id }) => swatch(id, taken.includes(id)))}
           </div>
         </fieldset>
-        <button id="btn-add-player" type="submit" class="button is-success is-outlined is-medium is-fullwidth" ?disabled=${TRAINS.every(({ id }) => taken.includes(id))}>Add player</button>
+        <button id="btn-add-player" type="submit" class="button is-link is-outlined is-medium is-fullwidth" ?disabled=${TRAINS.every(({ id }) => taken.includes(id))}>Add player</button>
       </form>`;
     },
   };

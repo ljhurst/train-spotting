@@ -9,7 +9,7 @@ import {
   start,
 } from './game/game.js';
 import { createGraph } from './graph/chart.js';
-import { downloadResults } from './results/download.js';
+import { resultsUrl } from './results/download.js';
 import { getGame, saveGame } from './storage/session.js';
 import { app } from './views/app.js';
 import { wideScreen } from './views/breakpoint.js';
@@ -61,7 +61,7 @@ const list = createPlayerList({
 });
 
 const finalBar = createFinalBar({
-  onDownload: () => downloadResults(getPlayers()),
+  resultsUrl: () => resultsUrl(getPlayers()),
   onNewGame: startOver,
   redraw: draw,
 });

@@ -1,6 +1,7 @@
 import { html } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { hasScores } from '../../game/players.js';
+import { confirmButtons } from './confirm-buttons.js';
 import { playerLine } from './player-line.js';
 
 /**
@@ -48,12 +49,11 @@ export function createPlayerList({ onRemove, redraw }) {
   }
 
   function confirmation({ name }) {
-    return html`<div class="notification is-danger is-light mb-2">
-      <p class="mb-3">Remove ${name} and their scores?</p>
-      <div class="buttons">
-        <button type="button" class="button" data-action="keep" data-name=${name} @click=${() => ask(null)}>Keep</button>
-        <button type="button" class="button is-danger" data-action="confirm" data-name=${name} @click=${() => remove(name)}>Remove</button>
-      </div>
-    </div>`;
+    return html`<div class="py-2" data-name=${name}>${confirmButtons({
+      choices: [
+        { value: 'remove', label: `Remove ${name}`, style: 'is-danger' },
+      ],
+      onChoose: (choice) => (choice === 'remove' ? remove(name) : ask(null)),
+    })}</div>`;
   }
 }

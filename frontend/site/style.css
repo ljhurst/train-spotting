@@ -7,6 +7,11 @@
   display: block;
 }
 
+/* The browser does not pass box sizing through a `details` to what is in it. */
+details > * {
+  box-sizing: border-box;
+}
+
 .swatches {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 64px));
@@ -161,6 +166,13 @@
 
 .bottom-bar .confirm-buttons .button {
   width: auto;
+}
+
+/* A label naming a player may be long. */
+.confirm-buttons .button {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Stacked, Cancel goes to the bottom, under the thumb that asked. */

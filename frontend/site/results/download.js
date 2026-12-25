@@ -1,16 +1,10 @@
 import { totalScore } from '../game/rounds.js';
 
-/** Saves the game's results as a JSON file. */
-export function downloadResults(players) {
+/** The game's results as a downloadable JSON file. */
+export function resultsUrl(players) {
   const results = buildResults(players, Date.now());
-  const anchor = document.createElement('a');
 
-  anchor.setAttribute(
-    'href',
-    `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results))}`,
-  );
-  anchor.setAttribute('download', 'trains-results.json');
-  anchor.click();
+  return `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(results))}`;
 }
 
 /** The downloaded document: each player's rounds and total. */

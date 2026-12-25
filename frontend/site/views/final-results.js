@@ -1,5 +1,5 @@
-import { isFinished } from '../scores/rounds.js';
-import { biggestBlowUp, standings } from '../scores/standings.js';
+import { isFinished } from '../game/rounds.js';
+import { biggestBlowUp, standings } from '../game/standings.js';
 import { createClearChoices } from './clear-choices.js';
 
 const names = new Intl.ListFormat('en-GB', { type: 'conjunction' });

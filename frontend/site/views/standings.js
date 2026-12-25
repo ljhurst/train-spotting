@@ -1,5 +1,5 @@
-import { savedRounds } from '../scores/rounds.js';
-import { standings } from '../scores/standings.js';
+import { savedRounds } from '../game/rounds.js';
+import { standings } from '../game/standings.js';
 import { trainImage } from '../trains.js';
 
 /** The ranked players. `onPick` gets the tapped name, or null when untapped. */

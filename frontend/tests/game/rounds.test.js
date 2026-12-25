@@ -4,7 +4,7 @@ import {
   runningTotals,
   savedRounds,
   totalScore,
-} from '../../site/scores/rounds.js';
+} from '../../site/game/rounds.js';
 
 describe('rounds', () => {
   it('counts down from double 12 to double 0', () => {

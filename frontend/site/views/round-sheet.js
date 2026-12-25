@@ -1,4 +1,4 @@
-import { ROUNDS, savedRounds } from '../scores/rounds.js';
+import { ROUNDS, savedRounds } from '../game/rounds.js';
 
 /** Every saved score; `onPick` gets the index of the round tapped. */
 export function createRoundSheet({ onPick }) {

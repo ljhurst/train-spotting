@@ -1,14 +1,15 @@
 import { version } from '../package.json';
+import {
+  correctScore,
+  join,
+  leave,
+  phase,
+  playRound,
+  reset,
+  start,
+} from './game/game.js';
 import { createGraph } from './graph/chart.js';
 import { downloadResults } from './results/download.js';
-import {
-  addPlayer,
-  clearScores,
-  removePlayer,
-  saveRound,
-  setScore,
-} from './scores/players.js';
-import { isFinished } from './scores/rounds.js';
 import { getGame, saveGame } from './storage/session.js';
 import { createAddPlayerForm } from './views/add-player-form.js';
 import { wideScreen } from './views/breakpoint.js';
@@ -25,9 +26,9 @@ document.getElementById('app-version').textContent = `v${version}`;
 const graph = createGraph(document.getElementById('canvas'));
 
 const entry = createRoundEntry({
-  onSave: (round, scores) => {
-    commit({ players: saveRound(getPlayers(), round, scores) });
-    if (isFinished(getPlayers())) {
+  onSave: (scores) => {
+    commit(playRound(getGame(), scores));
+    if (phase(getGame()) === 'finished') {
       window.scrollTo(0, 0);
     } else if (wideScreen.matches) {
       entry.focusFirst();
@@ -38,7 +39,7 @@ const entry = createRoundEntry({
     }
   },
   onEdit: (name, round, score) =>
-    commit({ players: setScore(getPlayers(), name, round, score) }),
+    commit(correctScore(getGame(), name, round, score)),
   onPickName: (name) => ranking.toggle(name),
 });
 
@@ -58,12 +59,11 @@ const ranking = createStandings({
 
 const form = createAddPlayerForm({
   getPlayers,
-  onAdd: (name, color) =>
-    commit({ players: addPlayer(getPlayers(), name, color) }),
+  onAdd: (name, color) => commit(join(getGame(), name, color)),
 });
 
 const list = createPlayerList({
-  onRemove: (name) => commit({ players: removePlayer(getPlayers(), name) }),
+  onRemove: (name) => commit(leave(getGame(), name)),
 });
 
 const results = createFinalResults({
@@ -74,7 +74,7 @@ const results = createFinalResults({
 createGameOptions({ onQuit: startOver });
 
 document.getElementById('btn-play').addEventListener('click', () => {
-  commit({ started: true });
+  commit(start(getGame()));
   window.scrollTo(0, 0);
 });
 
@@ -85,21 +85,16 @@ function getPlayers() {
   return getGame().players;
 }
 
-function startOver({ keepPlayers }) {
+function startOver(choice) {
   entry.reset();
   list.reset();
   ranking.reset();
   results.reset();
-  const players = keepPlayers ? clearScores(getPlayers()) : [];
-  commit({ started: false, players });
+  commit(reset(getGame(), choice));
   window.scrollTo(0, 0);
 }
 
-function commit(changes) {
-  const game = { ...getGame(), ...changes };
-  // With nobody left there is no game to be in.
-  game.started &&= game.players.length > 0;
-
+function commit(game) {
   saveGame(game);
   render(game);
 }

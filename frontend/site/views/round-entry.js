@@ -1,5 +1,10 @@
-import { isFinished, ROUNDS, savedRounds } from '../scores/rounds.js';
-import { standings } from '../scores/standings.js';
+import {
+  isFinished,
+  isRoundSaved,
+  ROUNDS,
+  savedRounds,
+} from '../game/rounds.js';
+import { standings } from '../game/standings.js';
 import { wideScreen } from './breakpoint.js';
 import { createHeadings, createRow } from './scorecard-row.js';
 
@@ -28,18 +33,17 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
   next.addEventListener('click', () => goTo(index() + 1));
 
   save.addEventListener('click', () => {
-    if (index() < savedRounds(players)) {
+    if (isRoundSaved(players, index())) {
       goTo(null);
       return;
     }
 
-    const round = ROUNDS[index()];
     const entered = new Map(
       inputs().map((input) => [input.dataset.name, Number(input.value)]),
     );
     viewing = null;
     draft.clear();
-    onSave(round, entered);
+    onSave(entered);
   });
 
   scores.addEventListener('click', ({ target }) => {
@@ -51,14 +55,14 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
 
   scores.addEventListener('input', ({ target }) => {
     target.value = target.value.replace(/\D/g, '');
-    if (index() >= savedRounds(players)) {
+    if (!isRoundSaved(players, index())) {
       draft.set(target.dataset.name, target.value);
     }
     updateBar();
   });
 
   scores.addEventListener('change', ({ target }) => {
-    if (index() >= savedRounds(players)) {
+    if (!isRoundSaved(players, index())) {
       return;
     }
 
@@ -228,7 +232,7 @@ export function createRoundEntry({ onSave, onEdit, onPickName }) {
       return;
     }
 
-    if (round < saved) {
+    if (isRoundSaved(players, round)) {
       save.textContent = `Back to double ${ROUNDS[saved]}`;
       save.disabled = false;
       return;

@@ -1,4 +1,4 @@
-import { totalScore } from '../scores/rounds.js';
+import { totalScore } from '../game/rounds.js';
 
 /** Saves the game's results as a JSON file. */
 export function downloadResults(players) {

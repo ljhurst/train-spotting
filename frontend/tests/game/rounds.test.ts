@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ROUNDS,
+  doubles,
   runningTotals,
   savedRounds,
   totalScore,
@@ -8,8 +8,9 @@ import {
 import type { Player } from '../../site/game/types.ts';
 
 describe('rounds', () => {
-  it('counts down from double 12 to double 0', () => {
-    expect(ROUNDS).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+  it('counts down from the starting double to double 0', () => {
+    expect(doubles(12)).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+    expect(doubles(6)).toEqual([6, 5, 4, 3, 2, 1, 0]);
   });
 
   it('adds up scores round by round, from zero', () => {

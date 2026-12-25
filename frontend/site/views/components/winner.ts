@@ -1,12 +1,12 @@
 import { html } from 'lit-html';
-import { ROUNDS } from '../../game/rounds.ts';
+import { doubles } from '../../game/rounds.ts';
 import { biggestBlowUp, standings } from '../../game/standings.ts';
-import type { Player } from '../../game/types.ts';
+import type { Game } from '../../game/types.ts';
 
 const names = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 
 /** Who won a finished game, and the biggest blow-up along the way. */
-export function winner(players: Player[]) {
+export function winner({ startingDouble, players }: Game) {
   const winners = standings(players).filter(({ rank }) => rank === 1);
   const verb = winners.length === 1 ? 'wins' : 'tie';
   const { name, round, score } = biggestBlowUp(players);
@@ -16,6 +16,6 @@ export function winner(players: Player[]) {
       <p id="winner-name" class="title is-4 mb-1">${names.format(winners.map((w) => w.name))} ${verb}</p>
       <p id="winner-total">${winners[0].total} points</p>
     </div>
-    <p id="blow-up" class="has-text-centered">Biggest blow-up: ${name}, +${score} on double ${ROUNDS[round]}</p>
+    <p id="blow-up" class="has-text-centered">Biggest blow-up: ${name}, +${score} on double ${doubles(startingDouble)[round]}</p>
   </div>`;
 }

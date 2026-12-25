@@ -1,6 +1,6 @@
-import { ROUNDS, savedRounds } from '../../game/rounds.ts';
+import { doubles, savedRounds } from '../../game/rounds.ts';
 import { standings } from '../../game/standings.ts';
-import type { Player, Scores } from '../../game/types.ts';
+import type { Game, Scores } from '../../game/types.ts';
 
 export type RoundState = ReturnType<typeof createRoundState>;
 
@@ -26,14 +26,14 @@ export function createRoundState() {
     },
 
     /** Whether every player has a number in their box. */
-    isComplete(players: Player[]) {
-      return players.every(({ name }) => value(players, name) !== '');
+    isComplete(game: Game) {
+      return game.players.every(({ name }) => value(game, name) !== '');
     },
 
     /** The numbers in the boxes, by name. */
-    scores(players: Player[]): Scores {
+    scores(game: Game): Scores {
       return new Map(
-        players.map(({ name }) => [name, Number(value(players, name))]),
+        game.players.map(({ name }) => [name, Number(value(game, name))]),
       );
     },
 
@@ -41,9 +41,10 @@ export function createRoundState() {
      * The players in row order, by standing if `ranked`. Sorted only when the
      * round or the players change, so no row moves under a typing hand.
      */
-    rows(players: Player[], { ranked }: { ranked: boolean }) {
+    rows(game: Game, { ranked }: { ranked: boolean }) {
+      const { players } = game;
       const saved = savedRounds(players);
-      const round = index(players);
+      const round = index(game);
       const key = JSON.stringify([
         round,
         round < saved,
@@ -75,17 +76,18 @@ export function createRoundState() {
     },
   };
 
-  function index(players: Player[]) {
+  function index({ startingDouble, players }: Game) {
     const saved = savedRounds(players);
 
     return viewing !== null && viewing < saved
       ? viewing
-      : Math.min(saved, ROUNDS.length - 1);
+      : Math.min(saved, doubles(startingDouble).length - 1);
   }
 
   // What the player's box holds for the round being looked at.
-  function value(players: Player[], name: string) {
-    const round = index(players);
+  function value(game: Game, name: string) {
+    const { players } = game;
+    const round = index(game);
     const typed = round < savedRounds(players) ? undefined : draft.get(name);
     const player = players.find((p) => p.name === name);
 

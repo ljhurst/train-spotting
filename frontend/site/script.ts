@@ -6,6 +6,7 @@ import {
   leave,
   playRound,
   reset,
+  setLength,
   start,
 } from './game/game.ts';
 import type { ClearChoice, Game } from './game/types.ts';
@@ -73,7 +74,7 @@ const list = createPlayerList({
 });
 
 const finalBar = createFinalBar({
-  resultsUrl: () => resultsUrl(getPlayers()),
+  resultsUrl: () => resultsUrl(getGame()),
   onNewGame: startOver,
   redraw: draw,
 });
@@ -93,6 +94,8 @@ const views: Views = {
   finalBar,
   options,
   graph,
+  onChooseLength: (startingDouble) =>
+    commit(setLength(getGame(), startingDouble)),
   onPlay: () => {
     commit(start(getGame()));
     window.scrollTo(0, 0);
@@ -100,7 +103,7 @@ const views: Views = {
 };
 
 wideScreen.addEventListener('change', draw);
-graph.show(getPlayers());
+graph.show(getGame());
 draw();
 
 function getPlayers() {
@@ -118,7 +121,7 @@ function startOver(choice: ClearChoice) {
 
 function commit(game: Game) {
   saveGame(game);
-  graph.show(game.players);
+  graph.show(game);
   draw();
   return game;
 }

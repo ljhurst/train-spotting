@@ -7,7 +7,14 @@ export type Player = {
   scores: number[];
 };
 
-export type Game = { started: boolean; players: Player[] };
+/** The domino the first round is played on: 12 for a full game, 6 for half. */
+export type StartingDouble = 12 | 6;
+
+export type Game = {
+  started: boolean;
+  startingDouble: StartingDouble;
+  players: Player[];
+};
 
 export type Phase = 'setup' | 'play' | 'finished';
 

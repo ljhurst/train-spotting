@@ -7,12 +7,13 @@ import {
   phase,
   playRound,
   reset,
+  setLength,
   start,
 } from '../../site/game/game.ts';
-import { ROUNDS } from '../../site/game/rounds.ts';
+import { doubles } from '../../site/game/rounds.ts';
 import type { Game } from '../../site/game/types.ts';
 
-const empty: Game = { started: false, players: [] };
+const empty: Game = { started: false, startingDouble: 12, players: [] };
 const ann = join(empty, 'Ann', 'red');
 const both = join(ann, 'Bob', 'blue');
 const scores = new Map([
@@ -33,7 +34,20 @@ describe('game', () => {
     let game = start(both);
     expect(phase(game)).toBe('play');
 
-    for (const _round of ROUNDS) {
+    for (const _round of doubles(12)) {
+      game = playRound(game, scores);
+    }
+    expect(phase(game)).toBe('finished');
+  });
+
+  it('can be made half length until play starts', () => {
+    const half = setLength(both, 6);
+
+    expect(half.startingDouble).toBe(6);
+    expect(setLength(start(half), 12).startingDouble).toBe(6);
+
+    let game = start(half);
+    for (const _round of doubles(6)) {
       game = playRound(game, scores);
     }
     expect(phase(game)).toBe('finished');

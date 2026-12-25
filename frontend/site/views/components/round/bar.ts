@@ -1,7 +1,7 @@
 import { html } from 'lit-html';
 import { phase } from '../../../game/game.ts';
-import { isRoundSaved, ROUNDS, savedRounds } from '../../../game/rounds.ts';
-import type { Game, Player, Scores } from '../../../game/types.ts';
+import { doubles, isRoundSaved, savedRounds } from '../../../game/rounds.ts';
+import type { Game, Scores } from '../../../game/types.ts';
 import { wideScreen } from '../../breakpoint.ts';
 import type { RoundState } from '../../state/round-state.ts';
 
@@ -21,14 +21,18 @@ export function createRoundBar({
   redraw: () => void;
 }) {
   return {
-    view({ players }: Game) {
-      const round = state.index(players);
+    view(game: Game) {
+      const { players } = game;
+      const dominoes = doubles(game.startingDouble);
+      const round = state.index(game);
       const saved = isRoundSaved(players, round);
       const label =
-        round === ROUNDS.length - 1 ? 'Finish game' : `Save round ${round + 1}`;
+        round === dominoes.length - 1
+          ? 'Finish game'
+          : `Save round ${round + 1}`;
 
       return html`<div id="round-bar" class="bottom-bar">
-        <button id="btn-save-round" type="button" class="button is-link is-medium" ?disabled=${!saved && !state.isComplete(players)} @click=${() => (saved ? back() : save(players))}>${saved ? `Back to double ${ROUNDS[savedRounds(players)]}` : label}</button>
+        <button id="btn-save-round" type="button" class="button is-link is-medium" ?disabled=${!saved && !state.isComplete(game)} @click=${() => (saved ? back() : save(game))}>${saved ? `Back to double ${dominoes[savedRounds(players)]}` : label}</button>
       </div>`;
     },
   };
@@ -38,8 +42,8 @@ export function createRoundBar({
     redraw();
   }
 
-  function save(players: Player[]) {
-    const scores = state.scores(players);
+  function save(game: Game) {
+    const scores = state.scores(game);
     state.reset();
     moveOn(onSave(scores));
   }

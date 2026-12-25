@@ -1,0 +1,5 @@
+/* Room for the two lines of each label, which Bulma's fixed height lacks. */
+#length-picker .button {
+  flex-direction: column;
+  height: auto;
+}

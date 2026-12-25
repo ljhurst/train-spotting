@@ -1,380 +1,51 @@
-/* globals Chart */
-
 import { version } from '../package.json';
-import { getPlayerNameError } from './scores/players.js';
+import { createGraph } from './graph/chart.js';
+import { downloadResults } from './results/download.js';
 import {
-  ROUNDS,
-  runningTotals,
-  startingRounds,
-  totalScore,
-} from './scores/rounds.js';
+  addPlayer,
+  clearScores,
+  removePlayer,
+  setScore,
+} from './scores/players.js';
 import { getScores, saveScores } from './storage/session.js';
-
-(() => {
-  document.getElementById('app-version').textContent = `v${version}`;
-
-  const COLORS = {
-    red: '#df4933',
-    orange: '#ff8c00',
-    yellow: '#fdd949',
-    green: '#008000',
-    blue: '#4169e1',
-    purple: '#800080',
-    brown: '#8b4513',
-    pink: '#ff1493',
-    white: '#ffffff',
-  };
-
-  const config = {
-    type: 'line',
-    data: {
-      labels: ['Start', ...ROUNDS],
-      datasets: [],
-    },
-    options: {
-      responsive: true,
-      tooltips: {
-        mode: 'index',
-        intersect: false,
-        itemSort: (a, b) => (a.yLabel < b.yLabel ? -1 : 1),
-      },
-      hover: {
-        mode: 'nearest',
-        intersect: true,
-      },
-      scales: {
-        xAxes: [
-          {
-            display: true,
-            scaleLabel: {
-              display: false,
-              labelString: 'Month',
-            },
-          },
-        ],
-        yAxes: [
-          {
-            display: true,
-            scaleLabel: {
-              display: false,
-              labelString: 'Value',
-            },
-            ticks: {
-              beginAtZero: true,
-            },
-          },
-        ],
-      },
-    },
-  };
-
-  window.onload = () => {
-    const ctx = document.getElementById('canvas').getContext('2d');
-    console.log('ctx', ctx);
-    console.log('config', config);
-    window.myLine = new Chart(ctx, config);
-
-    restoreInputs();
-  };
-
-  function restoreInputs() {
-    const scores = getScores();
-
-    if (Object.keys(scores).length === 0) {
-      return;
-    }
-
-    Object.entries(scores).forEach(([name, score]) => {
-      console.log('name, score', name, score);
-
-      const row = addPlayer(name, score.color);
-
-      Object.entries(score.rounds).forEach(([round, score]) => {
-        if (round > 12) {
-          return;
-        }
-
-        row.querySelector(`input[data-round="${round}"]`).value = score;
-      });
-    });
-
-    Object.entries(scores).forEach(([name, score]) => {
-      config.data.datasets.forEach((dataset) => {
-        if (dataset.label === name) {
-          dataset.data = runningTotals(score.rounds);
-        }
-      });
-    });
-
-    setTabIndexes();
-
-    window.myLine.update();
-  }
-
-  function getScoreInputs() {
-    return [...document.querySelectorAll('input.score-input')];
-  }
-
-  function addPlayerDataset(name, colorName) {
-    const color = COLORS[colorName];
-
-    config.data.datasets.push({
-      backgroundColor: color,
-      borderColor: color,
-      data: [0],
-      fill: false,
-      label: name,
-      lineTension: 0,
-    });
-  }
-
-  function createPlayerRow(name, color) {
-    const scoreCells = ROUNDS.map(
-      (round) =>
-        `<td><input class="input is-small score-input" type="number" data-round="${round}"></td>`,
-    ).join('');
-
-    const row = document.createElement('tr');
-    row.innerHTML = `
-                <td>${createPlayerNameAndImageHtml(color)}</td>
-                ${scoreCells}
-                <td><button class="button is-danger is-small is-outlined">X</button></td>
-            `;
-    row.querySelector('.player-name').textContent = name;
-
-    return row;
-  }
-
-  function createPlayerNameAndImageHtml(color) {
-    return `
-            <div class="level is-mobile">
-                <div class="level-left">
-                    <div class="level-item">
-                        <span class="player-name mr-4"></span>
-                        <figure class="image is-32x32"><img class="is-rounded" src="/assets/${color}-train.jpg"></figure>
-                    </div>
-                </div>
-            </div>
-        `;
-  }
-
-  function setTabIndexes() {
-    const numPlayers = Object.keys(getScores()).length;
-
-    getScoreInputs().forEach((input, index) => {
-      input.tabIndex =
-        (index % ROUNDS.length) * numPlayers +
-        Math.floor(index / ROUNDS.length) +
-        10;
-    });
-  }
-
-  // Events
-
-  document.getElementById('btn-new-game').addEventListener('click', () => {
-    console.log('btn-new-game click');
-
-    const scores = getScores();
-
-    Object.keys(scores).forEach((name) => {
-      scores[name].rounds = startingRounds();
-    });
-
-    saveScores(scores);
-
-    const inputs = getScoreInputs();
-
-    inputs.forEach((input) => {
-      input.value = undefined;
-    });
-
-    config.data.datasets.forEach((dataset) => {
-      dataset.data = [0];
-    });
-
-    window.myLine.update();
-  });
-
-  document.getElementById('btn-add-player').addEventListener('click', () => {
-    console.log('btn-add-player click');
-
-    const inputAddPlayer = document.getElementById('input-add-player');
-    const newPlayer = inputAddPlayer.value.trim();
-
-    const nameError = getPlayerNameError(newPlayer, getScores());
-    inputAddPlayer.setCustomValidity(nameError);
-    if (nameError) {
-      inputAddPlayer.reportValidity();
-      return;
-    }
-
-    const selectPlayerColor = document.getElementById('select-player-color');
-    if (!selectPlayerColor.value) {
-      selectPlayerColor.setCustomValidity('Pick a train color');
-      selectPlayerColor.reportValidity();
-      return;
-    }
-
-    inputAddPlayer.value = '';
-
-    const newPlayerColor = selectPlayerColor.value;
-    selectPlayerColor.value = '';
-
-    addPlayer(newPlayer, newPlayerColor);
-  });
-
-  document.getElementById('input-add-player').addEventListener('input', (e) => {
-    e.target.setCustomValidity('');
-  });
-
-  document
-    .getElementById('select-player-color')
-    .addEventListener('change', (e) => {
-      e.target.setCustomValidity('');
-    });
-
-  document
-    .getElementById('btn-download-results')
-    .addEventListener('click', () => {
-      console.log('btn-download-results click');
-
-      downloadResults();
-    });
-
-  function addRemovePlayerButtonEventListener(row, name) {
-    row.querySelector('button').addEventListener('click', () => {
-      console.log('btn-remove-player click', name);
-
-      removePlayer(row, name);
-    });
-  }
-
-  function addPlayer(name, color) {
-    console.log('addPlayer', name, color);
-
-    const row = createPlayerRow(name, color);
-    document.getElementsByTagName('tbody')[0].appendChild(row);
-
-    addScoreInputEventListeners(row, name);
-    addRemovePlayerButtonEventListener(row, name);
-
-    addPlayerDataset(name, color);
-
-    const scores = getScores();
-
-    if (!Object.hasOwn(scores, name)) {
-      scores[name] = {
-        color: color,
-        rounds: startingRounds(),
-      };
-    }
-
-    saveScores(scores);
-
-    setTabIndexes();
-
-    window.myLine.update();
-
-    return row;
-  }
-
-  function removePlayer(row, name) {
-    row.remove();
-
-    const dataSetIndex = config.data.datasets.findIndex(
-      (dataset) => dataset.label === name,
-    );
-    if (dataSetIndex !== -1) {
-      config.data.datasets.splice(dataSetIndex, 1);
-    }
-
-    const scores = getScores();
-
-    if (scores[name]) {
-      delete scores[name];
-    }
-
-    saveScores(scores);
-
-    setTabIndexes();
-
-    window.myLine.update();
-  }
-
-  function addScoreInputEventListeners(row, name) {
-    row.querySelectorAll('input.score-input').forEach((element) => {
-      element.addEventListener('change', (e) => {
-        console.log('e', e);
-        const { round } = e.target.dataset;
-        const score = parseInt(e.target.value, 10);
-
-        const scores = getScores();
-        console.log('scores', scores);
-
-        let nameObj = scores[name];
-        nameObj = nameObj || {};
-        const nameScore = nameObj.rounds || {};
-        console.log('nameScore', nameScore);
-
-        nameScore[round] = score;
-        nameObj.rounds = nameScore;
-        scores[name] = nameObj;
-
-        saveScores(scores);
-
-        config.data.datasets.forEach((dataset) => {
-          console.log('dataset', dataset);
-          if (dataset.label === name) {
-            dataset.data = runningTotals(nameScore);
-          }
-        });
-
-        window.myLine.update();
-      });
-    });
-  }
-
-  // Download Results
-
-  function downloadResults() {
-    // {
-    //   game: {
-    //      downloaded_at: timestamp
-    //   },
-    //   scores: [
-    //      {
-    //          player: string,
-    //          rounds: {
-    //              12: number
-    //          },
-    //          total: number
-    //      },
-    //      ...
-    //   ]
-    // }
-
-    const scores = getScores();
-
-    const results = {
-      game: {
-        downloaded_at: Date.now(),
-      },
-      scores: Object.entries(scores).map(([player, scores]) => ({
-        player,
-        color: scores.color,
-        rounds: scores.rounds,
-        total: totalScore(scores.rounds),
-      })),
-    };
-
-    const dataStr =
-      'data:text/json;charset=utf-8,' +
-      encodeURIComponent(JSON.stringify(results));
-
-    const dlAnchorElem = document.getElementById('anchor-download');
-
-    dlAnchorElem.setAttribute('href', dataStr);
-    dlAnchorElem.setAttribute('download', 'trains-results.json');
-    dlAnchorElem.click();
-  }
-})();
+import { createAddPlayerForm } from './views/add-player-form.js';
+import { createScoreTable } from './views/score-table.js';
+
+document.getElementById('app-version').textContent = `v${version}`;
+
+const graph = createGraph(document.getElementById('canvas'));
+
+const table = createScoreTable(document.querySelector('tbody'), {
+  onScore: (name, round, score) =>
+    commit(setScore(getScores(), name, round, score)),
+  onRemove: (name) => commit(removePlayer(getScores(), name)),
+});
+
+createAddPlayerForm({
+  getScores,
+  onAdd: (name, color) => {
+    const scores = addPlayer(getScores(), name, color);
+    commit(scores);
+    table.add(name, scores[name]);
+  },
+});
+
+document.getElementById('btn-new-game').addEventListener('click', () => {
+  commit(clearScores(getScores()));
+  table.clear();
+});
+
+document
+  .getElementById('btn-download-results')
+  .addEventListener('click', () => downloadResults(getScores()));
+
+const savedScores = getScores();
+for (const [name, player] of Object.entries(savedScores)) {
+  table.add(name, player);
+}
+graph.show(savedScores);
+
+function commit(scores) {
+  saveScores(scores);
+  graph.show(scores);
+}

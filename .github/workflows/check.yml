@@ -15,6 +15,8 @@ jobs:
     uses: ljhurst/stych/.github/workflows/pre-commit.yml@v1
     with:
       terraform-version: "1.17.0"
+      node-version-file: frontend/.nvmrc
+      setup-command: npm ci --prefix frontend
 
   test:
     uses: ljhurst/stych/.github/workflows/test.yml@v1

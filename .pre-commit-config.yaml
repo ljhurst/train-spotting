@@ -45,6 +45,12 @@ repos:
 
   - repo: local
     hooks:
+      - id: typecheck
+        name: typecheck
+        language: system
+        entry: npm run --prefix frontend typecheck
+        files: ^frontend/
+        pass_filenames: false
       - id: tflint
         name: tflint
         language: golang

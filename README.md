@@ -15,6 +15,12 @@ Served over HTTPS through CloudFront from a private S3 bucket.
 .
 ├── frontend/  # <-- npm project for the website
 │   ├── site/  # <-- Website source, built into dist/ and deployed
+│   │   ├── game/     # <-- Rules and scoring: plain data, no DOM
+│   │   ├── storage/  # <-- Saving the game in the browser
+│   │   ├── results/  # <-- The downloadable results file
+│   │   ├── graph/    # <-- The Chart.js race chart
+│   │   ├── views/    # <-- lit-html screens, components and what they remember
+│   │   └── script.ts # <-- Connects the views to the game
 │   └── tests/ # <-- Vitest tests
 ├── infra/     # <-- Terraform infrastructure as code
 ├── LICENSE
@@ -60,6 +66,7 @@ With the Node version in `frontend/.nvmrc`:
 cd frontend
 npm ci
 npm run dev         # serve the site with live reload
+npm run typecheck   # the build does not check types
 npm test            # or npm run test:watch
 npm run build       # then npm run preview, to check the built site
 ```
@@ -84,9 +91,12 @@ Then make sure everything is working with
 pre-commit run --all-files
 ```
 
+The type check hook needs `npm ci` to have been run in `frontend/`.
+
 ## Tech Stack
 
-- Vanilla JavaScript
+- [TypeScript](https://www.typescriptlang.org/)
+- Views with [lit-html](https://lit.dev/docs/libraries/standalone-templates/)
 - HTML
 - CSS
 - Styling via [Bulma](https://bulma.io/)

@@ -100,7 +100,7 @@ describe('a game', () => {
     await loadPage();
 
     expect(scoreInput('Ann', 12).value).toBe('');
-    expect(chartLines()).toEqual({ Ann: [0, 0] });
+    expect(chartLines()).toEqual({ Ann: [0] });
   });
 
   it('tabs through every player before the next round', () => {
@@ -142,6 +142,24 @@ describe('a game', () => {
     await loadPage();
 
     expect(playerNames()).toEqual(['Ann', '2']);
+  });
+
+  it('plots a score under its own round', () => {
+    addPlayer('Ann');
+    enterScore('Ann', 10, 8);
+
+    expect(chartLines()).toEqual({ Ann: [0, null, null, 8] });
+    expect(chart.data.datasets[0].spanGaps).toBe(true);
+  });
+
+  it('keeps the total past a cleared score', () => {
+    addPlayer('Ann');
+    enterScore('Ann', 12, 5);
+    enterScore('Ann', 11, 3);
+    enterScore('Ann', 10, 2);
+    enterScore('Ann', 11, '');
+
+    expect(chartLines()).toEqual({ Ann: [0, 5, null, 7] });
   });
 
   it('forgets a removed player', async () => {

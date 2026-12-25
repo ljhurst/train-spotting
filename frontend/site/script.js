@@ -8,7 +8,7 @@ import {
   startingRounds,
   totalScore,
 } from './scores/rounds.js';
-import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
+import { getScores, saveScores } from './storage/session.js';
 
 (() => {
   document.getElementById('app-version').textContent = `v${version}`;
@@ -78,13 +78,6 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
   };
 
   function restoreInputs() {
-    const game = getGame();
-
-    if (game) {
-      const inputStartingTiles = getStartingTilesInput();
-      inputStartingTiles.value = game.startingTiles;
-    }
-
     const scores = getScores();
 
     if (Object.keys(scores).length === 0) {
@@ -116,10 +109,6 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
     setTabIndexes();
 
     window.myLine.update();
-  }
-
-  function getStartingTilesInput() {
-    return document.getElementById('input-starting-tiles');
   }
 
   function getScoreInputs() {
@@ -181,17 +170,6 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
   }
 
   // Events
-
-  document
-    .getElementById('input-starting-tiles')
-    .addEventListener('change', (e) => {
-      console.log('input-starting-tiles change');
-
-      const game = getGame();
-      game.startingTiles = e.target.value;
-
-      saveGame(game);
-    });
 
   document.getElementById('btn-new-game').addEventListener('click', () => {
     console.log('btn-new-game click');
@@ -361,8 +339,7 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
   function downloadResults() {
     // {
     //   game: {
-    //      downloaded_at: timestamp,
-    //      starting_tiles: number
+    //      downloaded_at: timestamp
     //   },
     //   scores: [
     //      {
@@ -376,13 +353,11 @@ import { getGame, getScores, saveGame, saveScores } from './storage/session.js';
     //   ]
     // }
 
-    const game = getGame();
     const scores = getScores();
 
     const results = {
       game: {
         downloaded_at: Date.now(),
-        starting_tiles: parseInt(game.startingTiles, 10),
       },
       scores: Object.entries(scores).map(([player, scores]) => ({
         player,

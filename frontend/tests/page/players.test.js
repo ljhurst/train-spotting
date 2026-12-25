@@ -79,8 +79,7 @@ describe('a game', () => {
     expect(chartLines()).toEqual({ Ann: [0, 5] });
   });
 
-  it('restores players, scores and starting tiles on reload', async () => {
-    enter(document.getElementById('input-starting-tiles'), '15');
+  it('restores players and scores on reload', async () => {
     addPlayer('Ann');
     addPlayer('Bob', 'blue');
     enterScore('Ann', 12, 5);
@@ -88,7 +87,6 @@ describe('a game', () => {
 
     await loadPage();
 
-    expect(document.getElementById('input-starting-tiles').value).toBe('15');
     expect(playerNames()).toEqual(['Ann', 'Bob']);
     expect(scoreInput('Ann', 11).value).toBe('3');
     expect(chartLines()).toEqual({ Ann: [0, 5, 8], Bob: [0] });
@@ -112,7 +110,6 @@ describe('a game', () => {
         download = this.href;
       },
     );
-    enter(document.getElementById('input-starting-tiles'), '15');
     addPlayer('Ann');
     enterScore('Ann', 12, 5);
     enterScore('Ann', 11, 3);
@@ -120,7 +117,7 @@ describe('a game', () => {
     document.getElementById('btn-download-results').click();
 
     const results = JSON.parse(decodeURIComponent(download.split(',')[1]));
-    expect(results.game.starting_tiles).toBe(15);
+    expect(results.game).toEqual({ downloaded_at: expect.any(Number) });
     expect(results.scores).toMatchObject([
       { player: 'Ann', color: 'red', total: 8 },
     ]);

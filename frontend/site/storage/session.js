@@ -6,14 +6,6 @@ export function saveScores(scores) {
   write('scores', scores);
 }
 
-export function getGame() {
-  return read('game');
-}
-
-export function saveGame(game) {
-  write('game', game);
-}
-
 function read(key) {
   return JSON.parse(sessionStorage.getItem(key)) || {};
 }
